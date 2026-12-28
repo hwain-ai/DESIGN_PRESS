@@ -1,0 +1,7 @@
+interface:
+  display_name: "디자인 자료 수집"
+  short_description: "디자인 예제의 출처와 특징, 상태별 차이를 조사합니다"
+  default_prompt: "$design-reference로 AI 채팅 입력창 예제의 출처와 줄바꿈 전후 차이만 조사해 줘."
+
+policy:
+  allow_implicit_invocation: false

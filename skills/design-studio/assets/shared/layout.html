@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Forma 디자인 스튜디오</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap bar">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M2 12Q1 9 5 7L26 1Q30 0 32 4Q33 9 29 10L8 16Q3 17 2 12" fill="#5e4df1"/><path d="M2 22Q1 19 5 17.5L21 13Q26 12 27 16Q28 20 24 22L8 26Q3 27 2 22" fill="#8879ff"/><path d="M2 31Q1 28 5 27L13 25Q17 24 18 28Q19 31 14 32L7 34Q3 35 2 31" fill="#b4aaff"/></svg>Forma</div>
+  <span class="barline"></span><span class="project"></span>
+  <div class="grow"></div>
+  <span id="saveStatus"></span>
+  <button id="history" class="btn white" data-ic="heart">취향 기록</button>
+  <button id="summary" class="btn black" data-ic="layers">결과 보기</button>
+ </div>
+</header>
+<main class="wrap">
+ <nav id="steps" aria-label="항목 이동"></nav>
+ <section class="main-title"><div><h1 id="heading"></h1><p id="subtitle"></p></div>
+ <div class="row tools"><button id="long" class="btn white" hidden></button><button id="swap" class="btn white" data-ic="swap">다른 3안 보기</button><button id="reject" class="btn white" data-ic="down">모두 별로예요</button></div></section>
+ <div id="info" aria-live="polite" hidden></div>
+ <section id="cards" aria-label="시안 세 가지"></section>
+ <section class="notes">
+   <div class="note-field"><label for="comment"><span id="noteIcon"></span>이 항목에 대한 의견</label>
+    <textarea rows="1" maxlength="1200" id="comment" placeholder="마음에 드는 부분이나 바꾸고 싶은 점을 적어주세요."></textarea>
+   </div>
+   <div class="note-actions"><label id="scoreLabel" title="체크를 끄면 선택은 유지하고 이 안에 선호 점수를 주지 않습니다." hidden><input type="checkbox" id="scoreChoice" checked>취향에 반영</label><span id="count"></span><button hidden id="remove" class="btn link" title="선택 해제" data-ic="close">선택 해제</button><button id="lock" class="btn white" aria-pressed="false"></button></div>
+ </section>
+ <footer class="row"><button id="prev" class="btn link" data-ic="left">이전</button><div class="grow"></div>
+ <button id="skip" class="btn link">건너뛰기</button><button id="next" class="btn primary"></button></footer>
+</main>
+<dialog id="pop" aria-labelledby="dialogTitle"></dialog>
+<div role="status" id="toast" hidden></div>
+<script>'use strict';
+/*SCRIPT*/</script>
+</body></html>

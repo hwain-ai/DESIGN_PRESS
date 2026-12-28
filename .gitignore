@@ -1,0 +1,36 @@
+# Build outputs at project root are regenerated. Portable examples live with the skill.
+/AI-Chat-Studio.html
+/Reading-List-Studio.html
+*.zip
+*.log
+*.tmp
+*.bak
+*.pyc
+__pycache__/
+node_modules/
+.DS_Store
+.env*
+.private/
+local/
+reports/
+test-results/
+playwright-report/
+trace/
+# User submissions, browser exports, captures and private design material
+design-decisions*.json
+forma-backup*.json
+*preferences*.json
+*.jsonl
+*.png
+*.jpeg
+*.jpg
+*.webp
+*.mp4
+*.webm
+*.mov
+*.pdf
+*.svg
+*.har
+*.db
+*.sqlite*
+/skills/design-studio/assets/*.local.html
