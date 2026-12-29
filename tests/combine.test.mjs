@@ -1,9 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import chatMixes from '../examples/chat-apps/combine.mjs'
+import {createMixer} from '../skills/design-studio/scripts/combine.mjs'
 
 const {generate,validate}=chatMixes
-const rules=()=>Array.from({length:6},()=>({locked:null,blocked:[],scores:{}}))
+const rules=(length=6)=>Array.from({length},()=>({locked:null,blocked:[],scores:{}}))
 
 test('all 120 shortlists produce six distinct batches with three layouts and answers each',()=>{
   let count=0
@@ -71,5 +72,77 @@ test('validation rejects edited lists, missing sources, locks and vetoes',()=>{
   for(const invalid of [[0,1,1],[0,1,10],[0,1],[0,1,2,3]]){
     assert.equal(validate(mix,invalid,constraints),false)
     assert.equal(generate(invalid,constraints).length,0)
+  }
+})
+
+test('one or two axes require as many different sources as will fit',()=>{
+  const picks=[3,11,47]
+  const single=createMixer({size:48,axisCount:1})
+  assert.deepEqual(single.generate(picks,rules(1)),[[3],[11],[47]])
+  assert.equal(single.validate([47],picks,rules(1)),true)
+  assert.equal(single.validate([48],[3,11,48],rules(1)),false)
+  const pair=createMixer({size:48,axisCount:2})
+  const constraints=rules(2)
+  const rows=pair.generate(picks,constraints)
+  assert.equal(rows.length,6)
+  assert.ok(rows.every(m=>m[0]!==m[1]&&pair.validate(m,picks,constraints)))
+  assert.equal(pair.validate([3,3],picks,constraints),false)
+  constraints.forEach(c=>c.locked=3)
+  assert.deepEqual(pair.generate(picks,constraints),[])
+  assert.deepEqual(pair.generate(picks,constraints,false),[[3,3]])
+  constraints[0].blocked=[3]
+  assert.deepEqual(pair.generate(picks,constraints,false),[])
+  assert.throws(()=>createMixer({size:2,axisCount:1}),RangeError)
+  assert.throws(()=>createMixer({size:3,axisCount:0}),RangeError)
+})
+
+test('an optional score replaces saved scores and only receives complete feasible mixes',()=>{
+  const picks=[2,3,4],constraints=rules(3)
+  constraints[0].scores[2]=100
+  const base=createMixer({size:5,axisCount:3})
+  assert.equal(base.generate(picks,constraints)[0][0],2)
+  let calls=0
+  const mixer=createMixer({size:5,axisCount:3,score(mix,received){
+    calls++
+    assert.equal(received,constraints)
+    assert.ok(base.validate(mix,picks,received))
+    return mix[0]
+  }})
+  assert.equal(mixer.generate(picks,constraints)[0][0],4)
+  assert.equal(calls,6)
+})
+
+test('large searches keep high-scoring prefixes and rare sources across many locked axes',()=>{
+  const picks=[0,12,63],constraints=rules(80)
+  for(const [i,rule] of constraints.entries()){
+    if(i===79)rule.locked=63
+    else if(i>=40)rule.locked=0
+    else {
+      rule.blocked=[63]
+      rule.scores[0]=i+1
+    }
+  }
+  const mixer=createMixer({size:64,axisCount:80})
+  const rows=mixer.generate(picks,constraints)
+  assert.equal(rows.length,18)
+  assert.equal(new Set(rows.map(String)).size,18)
+  assert.deepEqual(rows[0],[12,...Array(78).fill(0),63])
+  assert.ok(rows.every(row=>mixer.validate(row,picks,constraints)))
+  assert.deepEqual(mixer.generate(picks,constraints),rows)
+})
+
+test('large searches vary late comparison axes and bound the number of complete scores',()=>{
+  const picks=[1,2,3],constraints=rules(50)
+  let calls=0
+  const mixer=createMixer({size:4,axisCount:50,diversity:[46,49],score(mix){
+    calls++
+    assert.equal(mix.length,50)
+    return mix[0]
+  }})
+  const rows=mixer.generate(picks,constraints)
+  assert.equal(rows.length,18)
+  assert.ok(calls<=729)
+  for(let i=0;i<rows.length;i+=3)for(const axis of [46,49]){
+    assert.equal(new Set(rows.slice(i,i+3).map(row=>row[axis])).size,3)
   }
 })

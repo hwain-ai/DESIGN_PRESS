@@ -1,0 +1,75 @@
+{
+  "id": "chat-apps",
+  "title": "AI 채팅 앱",
+  "catalog": [
+    {
+      "id": "atlas",
+      "title": "여행 리서치"
+    },
+    {
+      "id": "focus",
+      "title": "포커스"
+    },
+    {
+      "id": "canvas",
+      "title": "캔버스"
+    },
+    {
+      "id": "inbox",
+      "title": "메신저"
+    },
+    {
+      "id": "cards",
+      "title": "컬렉션"
+    },
+    {
+      "id": "paper",
+      "title": "리더"
+    },
+    {
+      "id": "sources",
+      "title": "출처 탐색"
+    },
+    {
+      "id": "tasks",
+      "title": "프로젝트"
+    },
+    {
+      "id": "code",
+      "title": "개발 콘솔"
+    },
+    {
+      "id": "context",
+      "title": "사이드노트"
+    }
+  ],
+  "axes": [
+    {
+      "id": "layout",
+      "title": "전체 구성"
+    },
+    {
+      "id": "navigation",
+      "title": "탐색 메뉴"
+    },
+    {
+      "id": "palette",
+      "title": "색상"
+    },
+    {
+      "id": "type",
+      "title": "글자"
+    },
+    {
+      "id": "answer",
+      "title": "답변 표현"
+    },
+    {
+      "id": "composer",
+      "title": "입력창"
+    }
+  ],
+  "scripts": [
+    "screens.js"
+  ]
+}

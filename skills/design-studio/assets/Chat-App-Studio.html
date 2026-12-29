@@ -633,6 +633,16 @@ body.gallery-step.shortlisting #cards.catalog{display:grid;grid-template-columns
  .shortlisting .dc-stage{background:#f1f3f7}
 }
 
+.shortlisting .main-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shortlisting .main-title .tools{flex:none}
+@media(max-width:760px){
+ .shortlisting .main-title{display:grid;grid-template-columns:1fr auto;gap:3px}
+ .shortlisting .main-title>div:first-child{display:contents}
+ .shortlisting .main-title .tools{grid-column:2;grid-row:1}
+ .shortlisting #subtitle{grid-column:1/-1}
+ #rejectAll{padding:0 7px;font-size:12px}
+}
+
 #pop.taste-dialog{width:min(680px,95vw);max-height:95dvh}
 .taste-dialog .dialog-head{padding:15px 20px}
 .taste-dialog .pane{padding:14px 20px 10px}
@@ -644,14 +654,7 @@ body.gallery-step.shortlisting #cards.catalog{display:grid;grid-template-columns
 .taste-dialog textarea{font-size:14px;padding:10px 12px}
 .taste-dialog .dialog-bottom{margin:12px 0}
 #tasteStatus{margin:8px 0;color:#3b537e}
-.shortlisting .main-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.shortlisting .main-title .tools{flex:none}
 @media(max-width:760px){
- .shortlisting .main-title{display:grid;grid-template-columns:1fr auto;gap:3px}
- .shortlisting .main-title>div:first-child{display:contents}
- .shortlisting .main-title .tools{grid-column:2;grid-row:1}
- .shortlisting #subtitle{grid-column:1/-1}
- #rejectAll{padding:0 7px;font-size:12px}
  .taste-dialog .pane{padding:12px}
  .taste-dialog fieldset button{font-size:13px;padding:7px 10px}
  .taste-dialog .dialog-bottom .btn{padding:0 9px;font-size:12px}
@@ -689,12 +692,13 @@ body.gallery-step.shortlisting #cards.catalog{display:grid;grid-template-columns
 <div role="status" id="toast" hidden></div>
 <script>'use strict';
 const designSources={"mode":"reference","pack":"chat-apps","sources":[{"name":"prompt-kit · Full chat app","url":"https://www.prompt-kit.com/c/full-chat-app","kind":"adapted","via":["source","docs"],"observed":"왼쪽 대화 이력, 대화 제목, 질문과 답변, 고정 입력 영역의 조합","usage":"01 · 대화 목록과 본문, 보조 액션의 위계를 응용했습니다.","difference":"코드 답변을 제주 사진 두 장으로 바꾸고 검색·음성 도구를 줄였습니다. 사진과 청록색은 제가 정했습니다."},{"name":"Astryx · AI Chat Landing","url":"https://astryx.atmeta.com/playground?template=ai-chat-landing","kind":"adapted","via":["cli","mcp","docs","source"],"observed":"인사말과 가운데 입력창, 주제별 질문 제안","usage":"02 · 첫 대화를 시작하는 화면에 제안과 첨부 동작을 배치했습니다.","difference":"원본은 첨부 5개, 설정, 마이크, 주제 4개를 제공합니다. 시안은 어두운 배경에 질문 3개를 바로 넣습니다."},{"name":"Astryx · AI Chat Conversation","url":"https://astryx.atmeta.com/playground?template=ai-chat","kind":"adapted","via":["cli","mcp","docs"],"observed":"대화 옆에서 생성한 문서를 독립적으로 확인하는 분할 화면","usage":"03 · 일정 문서 열기와 접기, 대화와 문서의 독립 스크롤을 적용했습니다.","difference":"원본은 문서 폭을 480~960px로 조절합니다. 시안은 47% 고정 폭에 일정 편집을 넣었고 버전·공유 기능은 뺐습니다."},{"name":"coss ui · Chat UI","url":"https://coss.com/ui/docs/chat#minimal-conversation","kind":"component","via":["cli","mcp","docs","source"],"observed":"ChatConversation, ChatMessage, Avatar, Composer의 조합","usage":"04 · 동일 테마의 기본 조합은 실제 부품을 실행합니다. 다른 스타일을 섞으면 공통 렌더러가 같은 배치를 재현합니다.","difference":"Minimal conversation은 전송만 지원합니다. 한국어 일정과 제안 질문, 모의 답변은 직접 추가했습니다."},{"name":"Material 3 · Layout","url":"https://m3.material.io/foundations/layout/layout-overview/overview","kind":"rule","via":["docs"],"observed":"창의 폭에 따라 내비게이션과 본문의 역할을 분리","usage":"05 · 넓은 화면은 아이콘 메뉴와 카드, 작은 화면은 접이 메뉴를 씁니다.","difference":"원본은 작은 화면의 하단 탐색과 넓은 화면의 옆 메뉴를 비교합니다. 시안은 작은 화면에서 메뉴를 접습니다. 사진 카드와 녹색은 자체 선택입니다."},{"name":"Apple HIG · Typography","url":"https://developer.apple.com/design/human-interface-guidelines/typography","kind":"rule","via":["docs"],"observed":"제목과 본문의 차이를 글자 크기와 굵기로 전달","usage":"06 · 좁은 본문 폭과 구분선으로 읽기에 집중합니다.","difference":"원본은 iPhone 메일 목록의 글자 역할을 설명합니다. 명조체, 크림색, 넓은 행간과 좁은 본문은 제가 정했습니다."},{"name":"prompt-kit · Source","url":"https://www.prompt-kit.com/docs/source","kind":"adapted","via":["cli","mcp","docs","source"],"observed":"작은 출처 표식, 내용 미리보기, 후속 질문","usage":"07 · 참고한 여행 자료를 열고 다시 질문할 수 있는 검색 화면입니다.","difference":"원본은 마우스를 올리면 사이트 주소와 설명이 뜹니다. 시안은 누르면 장소 사진이 열립니다. 출처 확인 동작 자체가 달라졌습니다."},{"name":"Fluent 2 · Layout","url":"https://fluent2.microsoft.design/layout","kind":"rule","via":["docs"],"observed":"4px 단위 간격과 연관된 정보의 그룹화","usage":"08 · 프로젝트 탐색과 진행표, 체크 항목을 정렬했습니다.","difference":"원본은 24·32·48px 여백을 예시로 듭니다. 시안에 11·15px 등도 있어 4px 규칙을 일관되게 지키지 못했습니다. 체크리스트와 사진 패널은 자체 구성입니다."},{"name":"prompt-kit · Message","url":"https://www.prompt-kit.com/docs/message","kind":"adapted","via":["cli","mcp","docs","source"],"observed":"본문과 코드 블록, 메시지별 도구 모음","usage":"09 · 일정 데이터를 코드 형태로 제공하고 복사 동작을 연결했습니다.","difference":"원본은 서식 있는 메시지를 처리합니다. 시안은 고정된 JSON 예시와 복사 버튼을 붙였고 일반 마크다운 변환 기능은 없습니다."},{"name":"Viewport UI · Contextual sidebar","url":"https://viewportui.com/posts/641-contextual-sidebar","kind":"rule","via":["docs"],"observed":"@kvnkld의 작품은 시간대와 사용 패턴에 따라 왼쪽 바로가기가 재정렬됩니다.","usage":"10 · 관련 자료를 옆에 배치하는 발상만 참고했습니다. 시안의 메뉴는 고정되어 있습니다.","difference":"@kvnkld의 원작은 시간대와 사용 패턴에 맞춰 왼쪽 바로가기를 재배치합니다. 시안은 고정된 여행 자료와 최근 대화를 보여 줍니다. 자동 재정렬은 없습니다."},{"name":"Feather Icons","url":"https://feathericons.com/","kind":"component","via":["source","cli"],"observed":"공식 feather-icons 4.29.2의 SVG 선 아이콘","usage":"공통 메뉴, 메시지 액션, 자료 표시, 전송에 재사용했습니다."},{"name":"사진 · 월정리 해변 / Sgroey","url":"https://commons.wikimedia.org/wiki/File:Jeju_woljeongri_beach_2.jpg","kind":"photo","via":["source"],"observed":"CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/","usage":"위키미디어 축소본입니다. 사진 원본을 편집하지 않고 화면 영역에 맞춰 표시합니다."},{"name":"사진 · 비자림 / ProjectManhattan","url":"https://commons.wikimedia.org/wiki/File:Bijarim_forest,_Jeju.jpg","kind":"photo","via":["source"],"observed":"CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/","usage":"위키미디어 축소본을 화면에 맞춰 표시합니다."},{"name":"사진 · 성산일출봉 / Bernard Gagnon","url":"https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_02.jpg","kind":"photo","via":["source"],"observed":"CC0 · https://creativecommons.org/publicdomain/zero/1.0/","usage":"위키미디어 축소본을 화면에 맞춰 표시합니다."}]};
+const roundProject={"id":"chat-apps","title":"AI 채팅 앱","catalog":[{"id":"atlas","title":"여행 리서치"},{"id":"focus","title":"포커스"},{"id":"canvas","title":"캔버스"},{"id":"inbox","title":"메신저"},{"id":"cards","title":"컬렉션"},{"id":"paper","title":"리더"},{"id":"sources","title":"출처 탐색"},{"id":"tasks","title":"프로젝트"},{"id":"code","title":"개발 콘솔"},{"id":"context","title":"사이드노트"}],"axes":[{"id":"layout","title":"전체 구성"},{"id":"navigation","title":"탐색 메뉴"},{"id":"palette","title":"색상"},{"id":"type","title":"글자"},{"id":"answer","title":"답변 표현"},{"id":"composer","title":"입력창"}],"scripts":["screens.js"]};
 // A rejected set has no winning option. Keep the answers separate from recommendation scores.
-function askTaste({round,reviewId,rejected,fixed,previous,persist}){
+function askTaste({projectId,round,reviewId,rejected,fixed,previous,persist}){
  const groups=[
    ['dislikes','어떤 점이 아쉬웠나요?',['다 비슷해요','복잡해요','너무 비어 있어요','색상이 어색해요','글자가 안 읽혀요','원하는 기능이 안 보여요','원본과 거리가 멀어요']],
    ['mood','어떤 분위기가 좋으세요?',['차분하고 단정한','따뜻하고 편안한','업무에 어울리는','선명하고 대담한','개성 있고 실험적인']],
-   ['layout','어떤 구성이 편하세요?',['대화에 집중','여백이 넓은','정보가 한눈에 보이는','목록과 본문을 나란히','문서를 함께 편집']],
+   ['layout','어떤 구성이 편하세요?',['주요 작업에 집중','여백이 넓은','정보가 한눈에 보이는','목록과 본문을 나란히','문서를 함께 편집']],
    ['color','선호하는 색감이 있나요?',['밝은 화면','어두운 화면','무채색 중심','은은한 색감','선명한 포인트 색']]
  ]
  const pop=$('#pop')
@@ -729,7 +733,7 @@ function askTaste({round,reviewId,rejected,fixed,previous,persist}){
      status.textContent='한 가지 이상 고르거나 원하는 점을 적어 주세요. 잘 모르겠다면 왼쪽 버튼을 눌러도 됩니다.'
      return
    }
-   const data={format:'design-press-feedback-v1',projectId:'chat-apps',round,reviewId,decision:'reject-all',taste,rejected,fixed}
+   const data={format:'design-press-feedback-v1',projectId,round,reviewId,decision:'reject-all',taste,rejected,fixed}
    const stored=persist(taste)
    const name='design-feedback-r'+round+'.json'
    const file=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
@@ -1720,25 +1724,25 @@ const appScreens=(()=>{
 
 const example=(()=>{
  const patterns=[
-  ['atlas','여행 리서치','대화 이력과 장소 사진을 한 화면에','최근 대화 목록','바다색과 화이트','균형 잡힌 고딕','사진 두 장과 날짜별 설명','첨부와 검색 도구 줄'],
-  ['focus','포커스','가운데 입력창에서 바로 시작하는 집중형','숨김 메뉴와 상단 모델명','차콜과 라벤더','큰 질문과 가는 본문','추천 질문과 간결한 목록','중앙 입력과 주제 선택'],
-  ['canvas','캔버스','대화하며 옆에서 일정 문서를 편집','접이식 도구 레일','라일락과 보랏빛 잉크','강조된 문서 제목','요약과 열어 보는 문서','간결한 바로 보내기'],
-  ['inbox','메신저','대화방별로 오가는 질문과 답변','대화 상대와 상태 목록','흰색과 검정','표준 대화 본문','아바타와 메시지','한 줄에서 확장'],
-  ['cards','컬렉션','장소를 큰 사진 카드로 모아 보기','아이콘 탐색 메뉴','세이지와 딥 그린','둥근 큰 제목','장소 카드와 설명','둥근 검색창'],
-  ['paper','리더','긴 답변이 잘 읽히는 여백 중심 화면','문서 상단 메뉴','웜 아이보리와 브릭','명조체와 넓은 행간','에세이와 소제목','최소한의 하단 편집줄'],
-  ['sources','출처 탐색','답변과 근거를 이어서 보는 검색형','검색과 보관함','백색과 코발트','선명한 검색 제목','출처 칩과 관련 질문','후속 질문과 검색'],
-  ['tasks','프로젝트','팀 작업 공간과 할 일을 함께 관리','프로젝트 트리와 목록','클라우드와 인디고','작은 업무용 본문','일정표와 체크리스트','파일과 작업 도구'],
-  ['code','개발 콘솔','구조화된 답변을 복사하고 다듬기','세션과 명령 메뉴','그래파이트와 민트','고정폭 글자','코드 패널과 복사','명령어 입력줄'],
-  ['context','사이드노트','현재 대화와 연결된 자료를 함께 탐색','대화별 관련 자료','샌드와 올리브','또렷한 짧은 문단','시간 순서와 자료 카드','첨부 우선 인터페이스']
- ]
+  ['대화 이력과 장소 사진을 한 화면에','최근 대화 목록','바다색과 화이트','균형 잡힌 고딕','사진 두 장과 날짜별 설명','첨부와 검색 도구 줄'],
+  ['가운데 입력창에서 바로 시작하는 집중형','숨김 메뉴와 상단 모델명','차콜과 라벤더','큰 질문과 가는 본문','추천 질문과 간결한 목록','중앙 입력과 주제 선택'],
+  ['대화하며 옆에서 일정 문서를 편집','접이식 도구 레일','라일락과 보랏빛 잉크','강조된 문서 제목','요약과 열어 보는 문서','간결한 바로 보내기'],
+  ['대화방별로 오가는 질문과 답변','대화 상대와 상태 목록','흰색과 검정','표준 대화 본문','아바타와 메시지','한 줄에서 확장'],
+  ['장소를 큰 사진 카드로 모아 보기','아이콘 탐색 메뉴','세이지와 딥 그린','둥근 큰 제목','장소 카드와 설명','둥근 검색창'],
+  ['긴 답변이 잘 읽히는 여백 중심 화면','문서 상단 메뉴','웜 아이보리와 브릭','명조체와 넓은 행간','에세이와 소제목','최소한의 하단 편집줄'],
+  ['답변과 근거를 이어서 보는 검색형','검색과 보관함','백색과 코발트','선명한 검색 제목','출처 칩과 관련 질문','후속 질문과 검색'],
+  ['팀 작업 공간과 할 일을 함께 관리','프로젝트 트리와 목록','클라우드와 인디고','작은 업무용 본문','일정표와 체크리스트','파일과 작업 도구'],
+  ['구조화된 답변을 복사하고 다듬기','세션과 명령 메뉴','그래파이트와 민트','고정폭 글자','코드 패널과 복사','명령어 입력줄'],
+  ['현재 대화와 연결된 자료를 함께 탐색','대화별 관련 자료','샌드와 올리브','또렷한 짧은 문단','시간 순서와 자료 카드','첨부 우선 인터페이스']
+ ].map((parts,i)=>[roundProject.catalog[i].id,roundProject.catalog[i].title,...parts])
  const axes=[
-  ['layout','전체 구성','어떤 구성을 바탕으로 할까요?','전체 화면의 정보량과 시선이 머무는 위치를 비교하세요.'],
-  ['navigation','탐색 메뉴','대화를 어디서 찾을까요?','세 시안의 새 대화, 이전 대화와 자료 탐색 위치를 비교하세요.'],
-  ['palette','색상','어떤 색 조합을 쓸까요?','배경과 본문, 보조 영역과 강조색을 함께 비교하세요.'],
-  ['type','글자','어떤 글자가 읽기 편한가요?','같은 제목과 문장을 각 시안의 서체와 행간으로 표시했습니다.'],
-  ['answer','답변 표현','어떻게 읽고 싶으세요?','동일한 제주 여행 질문에 대한 각 시안의 답변 방식입니다.'],
-  ['composer','입력창','어떤 방식으로 입력할까요?','확대 화면에서 한국어 문장과 줄바꿈을 시험할 수 있습니다.']
- ]
+  ['어떤 구성을 바탕으로 할까요?','전체 화면의 정보량과 시선이 머무는 위치를 비교하세요.'],
+  ['대화를 어디서 찾을까요?','세 시안의 새 대화, 이전 대화와 자료 탐색 위치를 비교하세요.'],
+  ['어떤 색 조합을 쓸까요?','배경과 본문, 보조 영역과 강조색을 함께 비교하세요.'],
+  ['어떤 글자가 읽기 편한가요?','같은 제목과 문장을 각 시안의 서체와 행간으로 표시했습니다.'],
+  ['어떻게 읽고 싶으세요?','동일한 제주 여행 질문에 대한 각 시안의 답변 방식입니다.'],
+  ['어떤 방식으로 입력할까요?','확대 화면에서 한국어 문장과 줄바꿈을 시험할 수 있습니다.']
+ ].map((parts,i)=>[roundProject.axes[i].id,roundProject.axes[i].title,...parts])
  const opts=axes.map(([id,label,heading,sub],axis)=>({
    id,label,heading,sub,options:patterns.map(([slug,name,...parts],n)=>({
      id:id+'-'+slug,design:slug,title:name,description:parts[axis],trait:parts[axis],n,
@@ -1788,10 +1792,13 @@ const example=(()=>{
    $('#firstComment').oninput=e=>{round.firstComment=e.target.value;save()}
    $('#sendSelection').onclick=()=>{
      const shortlist=options.map(o=>({id:o.design,number:o.n+1,title:o.title,comment:$('#pickNote'+o.n).value}))
-     download('design-selection-r1.json',{format:'design-press-selection-v1',projectId:'chat-apps',round:1,reviewId:round.id,shortlist,comment:$('#firstComment').value})
+     download('design-selection-r1.json',{format:'design-press-selection-v1',projectId:roundProject.id,round:1,reviewId:round.id,shortlist,comment:$('#firstComment').value})
      $('#sendStatus').textContent='다운로드한 design-selection-r1.json을 대화에 첨부해 주세요. 자동 전송되지 않습니다.'
    }
    $('#manual').onclick=()=>{pop.close();linkedSelection(picks,true);go(0)}
+ }
+ if(typeof nextRound!=='undefined'){
+   return {id:roundProject.id,steps:opts,render,thumbnail:appScreens.thumbnail,afterRender:appScreens.mount,connect:appScreens.connect}
  }
  const rejectAll=document.createElement('button')
  rejectAll.className='btn white'
@@ -1800,7 +1807,7 @@ const example=(()=>{
  $('#swap').before(rejectAll)
  rejectAll.onclick=()=>{
    const review=current()
-   askTaste({round:1,reviewId:review.id,
+   askTaste({projectId:roundProject.id,round:1,reviewId:review.id,
      rejected:opts[0].options.map(o=>({id:o.design,title:o.title})),fixed:[],
      previous:review.tasteFeedback,persist:taste=>{
        review.tasteFeedback=taste
@@ -1818,7 +1825,7 @@ const example=(()=>{
    const stage=event.target.closest('[data-enlarge]')
    if(stage)preview(stage.dataset.enlarge)
  })
- return {id:'chat-apps',key:'design-press.chat-apps.v1',project:'AI 채팅 앱',steps:opts,linkedApps:true,showSources:false,
+ return {id:roundProject.id,key:'design-press.chat-apps.v1',project:roundProject.title,steps:opts,linkedApps:true,showSources:false,
    galleryTitle:'AI 채팅 앱 시안 10개',gallerySubtitle:'화면을 눌러 확대하고 + 버튼으로 3개를 담으세요. 저장한 파일을 대화에 첨부하면 다음 시안을 만들어 드립니다.',
    notice:'예시 대화입니다. 입력한 내용과 첨부 파일은 전송되지 않습니다.',
    render,card,updatePicker,saveSelection,afterRender:appScreens.mount,connect:appScreens.connect}

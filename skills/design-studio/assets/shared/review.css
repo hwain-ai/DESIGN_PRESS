@@ -37,3 +37,11 @@
  .follow-up footer.row .grow{display:none}
  .follow-up .round-heading p{font-size:14px}
 }
+
+.proposal>label[hidden]{display:none}
+.proposal>.round-scene+label{margin-top:12px}
+.follow-up footer.row{display:flex;align-items:center;gap:8px}
+.follow-up #pop.wide{width:min(1280px,96vw)}
+.follow-up .bar{display:flex;align-items:center;gap:14px}
+.follow-up .round-scene{flex-shrink:0}
+@media(min-width:1160px){.proposals.many{grid-template-columns:repeat(5,minmax(0,1fr))}}

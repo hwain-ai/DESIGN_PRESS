@@ -11,8 +11,8 @@
 | 제품별 시안과 스타일 | [examples](../examples) 아래 해당 제품의 `example.js`, `example.css` |
 | 시안의 출처와 적용 근거 | 제품별 `design-sources.json` · [채팅 앱 기록](../examples/chat-apps/design-sources.json) |
 | 여러 제품에 쓰이는 비교·기록·동기화 기능 | [공통 화면 코드](../skills/design-studio/assets/shared) |
-| 채팅 앱의 실제 화면과 후속 비교 | [chat-apps](../examples/chat-apps)의 `screens.js`, `review.js`, `review.css`, `feedback.js` |
-| 채팅 앱 선택 파일 검사와 조합 계산 | [rounds.mjs](../examples/chat-apps/rounds.mjs)와 [combine.mjs](../examples/chat-apps/combine.mjs) |
+| 제품별 화면과 공통 후속 비교 | [채팅 화면](../examples/chat-apps/screens.js) · [회차 비교](../skills/design-studio/assets/shared/review.js) · [전체 거절](../skills/design-studio/assets/shared/feedback.js) |
+| 회차별 선택 검사와 조합 계산 | [rounds.mjs](../skills/design-studio/scripts/rounds.mjs) · [combine.mjs](../skills/design-studio/scripts/combine.mjs) |
 
 새 제품은 별도 폴더에서 시작하세요. 제품에 맞게 비교 항목과 시안을 정하고, 다른 제품과 기록이 섞이지 않도록 제품 ID와 브라우저 저장 키를 따로 지정합니다. [제작 안내](../skills/design-studio/references/create.md)에 파일 구성, 주문 목록 예제와 후보 연결 방법이 있습니다.
 
@@ -34,26 +34,23 @@ node build.mjs
 
 [build.mjs](../build.mjs)는 최상위 폴더에 로컬 확인용 HTML을, [스킬의 assets 폴더](../skills/design-studio/assets)에 배포용 HTML을 만듭니다. 생성된 HTML을 직접 고치면 다음 실행 때 수정이 사라집니다. 원본을 수정하고 다시 만든 배포용 HTML을 함께 검토하세요.
 
-## 3. 채팅 앱의 다음 회차 만들기
+## 3. 다른 프로젝트에서 비교를 이어 가기
 
-[next-round.mjs](../scripts/next-round.mjs)는 **채팅 예제 전용**입니다. 기존 여섯 항목을 조합하고 파일을 검사합니다. AI를 호출하거나 브라우저의 개인 기록을 읽지 않습니다.
+[회차 도구](../scripts/next-round.mjs)는 프로젝트 설정에서 후보 목록과 비교 항목을 읽습니다. [독서 목록](../examples/reading-list/design-project.json)은 책 배치와 표지 색감 두 항목을, [채팅 앱](../examples/chat-apps/design-project.json)은 여섯 항목을 사용합니다.
 
-1. 사용자가 보낸 선택 파일을 `local/`에 두세요. 아래 명령으로 가능한 조합과 항목 순서를 확인합니다. 이 단계에서는 HTML이 생기지 않습니다.
+아래 명령은 저장소 최상위 폴더에서 실행합니다. 독서 목록 예제로 첫 화면을 만들고 선택 파일을 받은 뒤, 검토할 조합을 확인하고 다음 비교 화면을 만듭니다. 입력 파일과 출력 폴더는 원하는 위치를 지정할 수 있습니다.
 
-   ```sh
-   node scripts/next-round.mjs local/design-selection-r1.json
-   ```
+```sh
+node scripts/next-round.mjs --project examples/reading-list --start local/reading-1.html
+node scripts/next-round.mjs --project examples/reading-list local/design-selection-r1.json
+node scripts/next-round.mjs --project examples/reading-list local/design-selection-r1.json local/design-variants.json local/reading-2.html
+```
 
-2. **AI가 선택 파일의 의견을 읽고 서로 다른 세 안을 구성합니다.** 각 안의 제목(`title`), 차이점(`why`), 항목별 시안 번호 배열(`mix`)을 작성해 세 안을 `local/design-variants.json`에 담습니다. 번호는 화면에 표시된 번호에서 1을 뺀 값입니다. [제안 파일 형식과 고정 규칙](../skills/design-studio/references/create.md#선택-파일로-다음-회차-만들기)을 확인하세요.
-3. 선택 파일, 제안 파일, 새 출력 경로를 순서대로 지정하세요. 기존 출력 파일이 있으면 다른 이름을 사용하세요.
+둘째 명령은 조합 후보를 계산합니다. AI가 사용자가 전달한 메모를 검토하고 서로 다른 세 안을 `local/design-variants.json`에 작성한 뒤 셋째 명령을 실행합니다. AI 호출과 개인 파일 전송은 자동으로 실행되지 않습니다. 전체 거절 파일을 받으면 둘째 명령에 해당 파일을 지정하고 취향 답변을 바탕으로 새 시안을 설계합니다.
 
-   ```sh
-   node scripts/next-round.mjs local/design-selection-r1.json local/design-variants.json local/Chat-Round2.html
-   ```
-
-4. 새 HTML을 열어 세 안과 고정 조건, 확대, 조합 미리보기, 다음 선택 파일 저장을 확인한 뒤 사용자에게 HTML을 전달하세요.
-
-**전체 거절 파일**(`design-feedback-r1.json` 등)을 받았다면 첫 명령에 해당 파일만 지정해 취향 답변과 고정 조건을 확인하세요. 이 파일로 기존 후보를 다시 조합할 수 없습니다. 최초 거절이면 전체 시안 10개, 이후 거절이면 고정 조건을 유지한 새 시안 3개를 직접 설계하세요. 기존 여섯 항목으로 표현할 수 없는 동작은 화면 코드에서 구현해야 합니다.
+- 새 제품에는 [프로젝트 설정과 화면 규약](../skills/design-studio/references/create.md#선택-파일로-다음-회차-만들기)에 따라 프로젝트 폴더를 만듭니다. `--project`에 해당 폴더를 지정하세요. 설치된 `design-studio` 스킬 안의 `scripts/next-round.mjs`도 이 방식으로 동작합니다.
+- 기존 예제는 저장소에서 프로젝트 설정이 없는 위치에서 실행하면 [예제 목록](../examples/round-projects.mjs)과 선택 파일의 프로젝트 ID로 원본을 찾습니다. 이전 채팅 파일도 기존 명령으로 이어서 쓸 수 있습니다.
+- 입력 파일은 데이터로만 읽습니다. 비교 HTML은 프로젝트에 포함된 자바스크립트를 실행하므로 직접 검토한 프로젝트 폴더만 지정하세요. 후보나 항목 순서를 바꾸면 이전 결과를 그대로 적용할 수 없습니다.
 
 ## 4. 자동 검사 실행하기
 
@@ -63,10 +60,11 @@ node build.mjs
 node --test tests/*.mjs
 ```
 
-화면 검사에는 Python용 Playwright(브라우저를 조작해 화면을 검사하는 도구)와 Chromium이 필요합니다. 첫 명령은 선택·거절 파일을 주고받는 과정을 확인합니다. 나머지는 채팅 예제, 공통 기능과 이전 예제를 검사합니다.
+화면 검사에는 Python용 Playwright(브라우저를 조작해 화면을 검사하는 도구)와 Chromium이 필요합니다. 처음 두 명령은 채팅 앱과 외부 폴더의 독서 목록에서 선택·거절 파일을 주고받는 과정을 확인합니다. 나머지는 채팅 예제, 공통 기능과 이전 예제를 검사합니다.
 
 ```sh
 python tests/round_trip_test.py
+python tests/project_round_trip_test.py
 python tests/chat_apps_test.py
 python tests/chat_previews_test.py
 python tests/source_chat_test.py

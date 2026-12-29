@@ -1,3 +1,4 @@
+import {readProject} from './project.mjs'
 import {mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -25,19 +26,24 @@ function proof(folder,legacy){
   return data
 }
 
-export function render(folder, destination, extraScripts = [], {legacy=false,round=null} = {}) {
+export function render(folder, destination, extraScripts = [], {legacy=false,round=null,project=null} = {}) {
   if (!destination.endsWith('.html') || extraScripts.some(name => !/^[\w-]+\.js$/.test(name))) {
     throw new Error('출력 HTML 경로와 프로젝트 안의 추가 스크립트 파일명을 확인하세요.')
   }
   const references=proof(folder,legacy)
   const dependencies=[]
+  const json=value=>JSON.stringify(value).replaceAll('<','\\u003c')
+  const withFeedback=!!round||references.pack==='chat-apps'
+  if(withFeedback){
+    project??=readProject(folder)
+    dependencies.push('const roundProject='+json(project)+';',read(shared,'feedback.js'))
+  }
   if (references.pack==='coss-composer'){
     for (const [name,file] of [['componentJS','vendor.js'],['componentCSS','vendor.css']]) {
       dependencies.push('const '+name+'='+JSON.stringify(read(folder,'vendor-build/dist/'+file)).replaceAll('<','\\u003c')+';')
     }
   }
   if (references.pack==='chat-apps'){
-    dependencies.push(read(folder,'feedback.js'))
     const photos={}
     for(const name of ['woljeongri','seongsan','bijarim']){
       photos[name]='data:image/jpeg;base64,'+readFileSync(join(folder,'media',name+'.jpg')).toString('base64')
@@ -48,15 +54,17 @@ export function render(folder, destination, extraScripts = [], {legacy=false,rou
     }
   }
   const js = [
-    'const designSources='+JSON.stringify(references).replaceAll('<','\\u003c')+';', ...dependencies,
-    read(shared, 'icons.js'), read(shared, 'taste.js'), read(shared, 'sync.js'), read(shared, 'explore.js'), ...extraScripts.map(name => read(folder, name)),
-    ...(round?['const nextRound='+JSON.stringify(round).replaceAll('<','\\u003c')+';',read(folder,'review.js')]:
-      [read(folder,'example.js'),read(shared,'studio.js')])
+    'const designSources='+json(references)+';', ...dependencies, read(shared,'icons.js'),
+    ...(round?['const nextRound='+json(round)+';']:[read(shared,'taste.js'),read(shared,'sync.js'),read(shared,'explore.js')]),
+    ...extraScripts.map(name=>read(folder,name)), read(folder,'example.js'),
+    read(shared,round?'review.js':'studio.js')
   ].join('\n')
-  const css = read(shared, 'studio.css') + '\n' + read(folder, 'example.css')+(round?'\n'+read(folder,'review.css'):'')
-  if (/<\/script\b/i.test(js) || /<\/style\b/i.test(css)) throw new Error('닫는 태그를 소스 코드에서 이스케이프하세요.')
+  const css=[read(shared,'studio.css'),read(folder,'example.css')]
+  if(withFeedback)css.push(read(shared,'feedback.css'))
+  if(round)css.push(read(shared,'review.css'))
+  if (/<\/script\b/i.test(js) || /<\/style\b/i.test(css.join('\n'))) throw new Error('닫는 태그를 소스 코드에서 이스케이프하세요.')
   const html = read(shared, 'layout.html')
-    .replace('/*STYLE*/', () => css)
+    .replace('/*STYLE*/', () => css.join('\n'))
     .replace('/*SCRIPT*/', () => js)
   mkdirSync(dirname(destination), {recursive:true})
   writeFileSync(destination + '.tmp', html)

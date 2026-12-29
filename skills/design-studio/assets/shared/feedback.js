@@ -1,9 +1,9 @@
 // A rejected set has no winning option. Keep the answers separate from recommendation scores.
-function askTaste({round,reviewId,rejected,fixed,previous,persist}){
+function askTaste({projectId,round,reviewId,rejected,fixed,previous,persist}){
  const groups=[
    ['dislikes','어떤 점이 아쉬웠나요?',['다 비슷해요','복잡해요','너무 비어 있어요','색상이 어색해요','글자가 안 읽혀요','원하는 기능이 안 보여요','원본과 거리가 멀어요']],
    ['mood','어떤 분위기가 좋으세요?',['차분하고 단정한','따뜻하고 편안한','업무에 어울리는','선명하고 대담한','개성 있고 실험적인']],
-   ['layout','어떤 구성이 편하세요?',['대화에 집중','여백이 넓은','정보가 한눈에 보이는','목록과 본문을 나란히','문서를 함께 편집']],
+   ['layout','어떤 구성이 편하세요?',['주요 작업에 집중','여백이 넓은','정보가 한눈에 보이는','목록과 본문을 나란히','문서를 함께 편집']],
    ['color','선호하는 색감이 있나요?',['밝은 화면','어두운 화면','무채색 중심','은은한 색감','선명한 포인트 색']]
  ]
  const pop=$('#pop')
@@ -38,7 +38,7 @@ function askTaste({round,reviewId,rejected,fixed,previous,persist}){
      status.textContent='한 가지 이상 고르거나 원하는 점을 적어 주세요. 잘 모르겠다면 왼쪽 버튼을 눌러도 됩니다.'
      return
    }
-   const data={format:'design-press-feedback-v1',projectId:'chat-apps',round,reviewId,decision:'reject-all',taste,rejected,fixed}
+   const data={format:'design-press-feedback-v1',projectId,round,reviewId,decision:'reject-all',taste,rejected,fixed}
    const stored=persist(taste)
    const name='design-feedback-r'+round+'.json'
    const file=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))

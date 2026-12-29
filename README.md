@@ -1,5 +1,7 @@
 # DESIGN_PRESS
 
+**한국어** · [English](README.en.md)
+
 **AI가 제안한 앱·웹 디자인을 한눈에 비교하고, 각 시안에서 마음에 드는 부분을 골라 내 제품에 반영하세요.**
 
 DESIGN_PRESS는 Codex나 Claude Code에서 쓰는 세 가지 스킬(AI에게 작업 순서를 알려 주는 지침)과 브라우저에서 시안을 비교하는 화면을 제공합니다.
@@ -35,7 +37,7 @@ DESIGN_PRESS는 Codex나 Claude Code에서 쓰는 세 가지 스킬(AI에게 작
 
 **[Codex에서 스킬 설치하기](docs/install.md#codex)** · **[Claude Code에서 스킬 설치하기](docs/install.md#claude-code)**
 
-설치 후에는 **작업할 프로젝트 폴더**에서 AI 대화를 여세요. 아래처럼 첫 화면을 요청하면 AI가 해당 제품에 맞춰 시안과 비교 항목을 새로 만듭니다.
+설치 후에는 **작업할 프로젝트 폴더**에서 AI 대화를 여세요. AI가 제품에 맞는 시안과 비교 항목을 정하고, 다음 시안을 만들 때도 같은 프로젝트의 선택 파일을 사용합니다.
 
 ## 내 프로젝트에서 사용하기
 

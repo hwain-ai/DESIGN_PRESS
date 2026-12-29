@@ -1,0 +1,29 @@
+{
+  "id": "reading-list",
+  "title": "독서 목록",
+  "catalog": [
+    {
+      "id": "shelf",
+      "title": "표지 책장"
+    },
+    {
+      "id": "list",
+      "title": "독서 목록"
+    },
+    {
+      "id": "focus",
+      "title": "한 권에 집중"
+    }
+  ],
+  "axes": [
+    {
+      "id": "shelf",
+      "title": "목록 배치"
+    },
+    {
+      "id": "ink",
+      "title": "표지 색감"
+    }
+  ],
+  "scripts": []
+}

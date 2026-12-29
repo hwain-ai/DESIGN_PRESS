@@ -421,17 +421,6 @@ body.gallery-step.shortlisting #cards.catalog{display:grid;grid-template-columns
  .shortlisting .dc-stage{background:#f1f3f7}
 }
 
-#pop.taste-dialog{width:min(680px,95vw);max-height:95dvh}
-.taste-dialog .dialog-head{padding:15px 20px}
-.taste-dialog .pane{padding:14px 20px 10px}
-.taste-dialog fieldset{border:0;padding:0;margin:16px 0}
-.taste-dialog legend,.taste-dialog label{padding:0;margin-bottom:7px;font-size:15px;font-weight:640}
-.taste-dialog fieldset div{display:flex;gap:6px;flex-wrap:wrap}
-.taste-dialog fieldset button{border:1px solid #d6deeb;padding:8px 12px;font-size:14px;border-radius:18px}
-.taste-dialog fieldset button[aria-pressed=true]{background:#e6eeff;border-color:#2d60cb;color:#153e9e}
-.taste-dialog textarea{font-size:14px;padding:10px 12px}
-.taste-dialog .dialog-bottom{margin:12px 0}
-#tasteStatus{margin:8px 0;color:#3b537e}
 .shortlisting .main-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .shortlisting .main-title .tools{flex:none}
 @media(max-width:760px){
@@ -440,7 +429,4 @@ body.gallery-step.shortlisting #cards.catalog{display:grid;grid-template-columns
  .shortlisting .main-title .tools{grid-column:2;grid-row:1}
  .shortlisting #subtitle{grid-column:1/-1}
  #rejectAll{padding:0 7px;font-size:12px}
- .taste-dialog .pane{padding:12px}
- .taste-dialog fieldset button{font-size:13px;padding:7px 10px}
- .taste-dialog .dialog-bottom .btn{padding:0 9px;font-size:12px}
 }

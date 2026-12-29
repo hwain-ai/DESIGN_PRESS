@@ -13,9 +13,10 @@ const manifest = {
     'references/chat-input.example.md', 'references/coss-prompt-kit.md', 'references/design-references.md',
   ],
   'design-studio': [
-    'references/create.md', 'references/feedback.md', 'scripts/render.mjs',
+    'references/create.md', 'references/feedback.md',
+    ...['render','project','combine','rounds','next-round'].map(name=>'scripts/'+name+'.mjs'),
     'assets/Chat-App-Studio.html', 'assets/AI-Chat-Studio.html', 'assets/Reading-List-Studio.html', 'assets/Source-Chat-Studio.html',
-    ...['explore.js', 'icons.js', 'layout.html', 'studio.css', 'studio.js', 'sync.js', 'taste.js']
+    ...['explore.js', 'icons.js', 'layout.html', 'studio.css', 'studio.js', 'sync.js', 'taste.js', 'review.js', 'review.css', 'feedback.js', 'feedback.css']
       .map(file => 'assets/shared/' + file),
   ],
   'design-implement': ['scripts/inspect-decisions.mjs'],
