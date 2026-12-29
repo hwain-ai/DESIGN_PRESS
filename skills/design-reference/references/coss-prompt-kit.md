@@ -30,6 +30,12 @@ MCP는 AI가 외부 도구에 연결하는 방식이다. [shadcn MCP](https://ui
 2. `search_items_in_registries`로 각 출처에서 `composer`, `prompt-input`을 검색한다. `view_items_in_registries`로 이름, 파일과 필요한 다른 부품을 확인한다.
 3. `get_item_examples_from_registries`로 예제 코드를 조회한다. 기본 부품만 반환되면 문서의 해당 예제에서 Code 탭을 확인한다. 도구를 사용할 수 없으면 확인한 문서와 미확인 범위만 기록한다.
 
+shadcn 4.24.1의 MCP에서 `view_items_in_registries`에 아래 입력을 전달했을 때 다섯 항목 모두 이름, 파일 수 등 메타데이터(부품의 요약 정보)만 반환했다. 이 결과만으로 구현을 확인했다고 기록하지 않는다. 위 3단계나 CLI의 `shadcn view`로 소스까지 확인한다.
+
+```json
+{"items":["@prompt-kit/source","@prompt-kit/message","@prompt-kit/prompt-input","@coss/chat","@coss/composer"]}
+```
+
 ## 기존 조사 근거
 
 2026년 12월 28일 임시 환경에서 shadcn 4.24.1과 다음 두 출처를 한 서버에 연결해 검색과 예제 조회를 확인했다. [prompt-kit MCP 안내](https://www.prompt-kit.com/docs/mcp)에 있는 Cursor용 예시는 다른 설정을 사용했다.

@@ -25,7 +25,7 @@ function proof(folder,legacy){
   return data
 }
 
-export function render(folder, destination, extraScripts = [], {legacy=false} = {}) {
+export function render(folder, destination, extraScripts = [], {legacy=false,round=null} = {}) {
   if (!destination.endsWith('.html') || extraScripts.some(name => !/^[\w-]+\.js$/.test(name))) {
     throw new Error('출력 HTML 경로와 프로젝트 안의 추가 스크립트 파일명을 확인하세요.')
   }
@@ -37,6 +37,7 @@ export function render(folder, destination, extraScripts = [], {legacy=false} = 
     }
   }
   if (references.pack==='chat-apps'){
+    dependencies.push(read(folder,'feedback.js'))
     const photos={}
     for(const name of ['woljeongri','seongsan','bijarim']){
       photos[name]='data:image/jpeg;base64,'+readFileSync(join(folder,'media',name+'.jpg')).toString('base64')
@@ -49,9 +50,10 @@ export function render(folder, destination, extraScripts = [], {legacy=false} = 
   const js = [
     'const designSources='+JSON.stringify(references).replaceAll('<','\\u003c')+';', ...dependencies,
     read(shared, 'icons.js'), read(shared, 'taste.js'), read(shared, 'sync.js'), read(shared, 'explore.js'), ...extraScripts.map(name => read(folder, name)),
-    read(folder, 'example.js'), read(shared, 'studio.js')
+    ...(round?['const nextRound='+JSON.stringify(round).replaceAll('<','\\u003c')+';',read(folder,'review.js')]:
+      [read(folder,'example.js'),read(shared,'studio.js')])
   ].join('\n')
-  const css = read(shared, 'studio.css') + '\n' + read(folder, 'example.css')
+  const css = read(shared, 'studio.css') + '\n' + read(folder, 'example.css')+(round?'\n'+read(folder,'review.css'):'')
   if (/<\/script\b/i.test(js) || /<\/style\b/i.test(css)) throw new Error('닫는 태그를 소스 코드에서 이스케이프하세요.')
   const html = read(shared, 'layout.html')
     .replace('/*STYLE*/', () => css)

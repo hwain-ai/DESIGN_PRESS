@@ -65,6 +65,18 @@ def scenario(page: Page) -> None:
     expect(advance).to_be_enabled()
     advance.click()
 
+    expect(page.locator('#pop textarea')).to_have_count(4)
+    page.locator("#pickNote3").fill("대화방 전환")
+    page.locator("#firstComment").fill("메뉴 간격")
+    with page.expect_download() as event:
+        page.locator("#sendSelection").click()
+    assert event.value.suggested_filename == "design-selection-r1.json"
+    selection = json.loads(event.value.path().read_bytes())
+    assert selection["round"] == 1 and selection["comment"] == "메뉴 간격"
+    assert [v["number"] for v in selection["shortlist"]] == [1, 4, 7]
+    assert selection["shortlist"][1]["comment"] == "대화방 전환"
+    assert "profile" not in selection and "designSources" not in selection
+    page.locator("#manual").click()
     expected = []
     for step, design in enumerate(MIX):
         ids = card_ids(page, 3)
@@ -144,6 +156,7 @@ def check_backup_and_changes(page: Page) -> None:
     picks.nth(3).click()
     picks.nth(9).click()
     page.locator("#next").click()
+    page.locator("#manual").click()
     expect(picks.nth(0)).to_have_attribute("aria-pressed", "true")
     expect(page.locator("#lock")).to_have_attribute("aria-pressed", "true")
     page.locator("#next").click()

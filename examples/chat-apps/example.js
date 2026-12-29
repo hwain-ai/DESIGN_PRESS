@@ -30,7 +30,7 @@ const example=(()=>{
  function card(o,idx,gallery,r,score){
    const points=score.tally.find(x=>x.id===o.id)?.score||0
    const badge=r.declined.includes(o.id)?'거절함':points>=2?'자주 선택':points<=-2?'자주 거절':''
-   const head='<div class="dc-title"><span class="dc-num">'+count(o.n)+'</span><strong>'+o.title+'</strong><span class="grow"></span>'+originLink(o)+'</div>'
+   const head='<div class="dc-title"><span class="dc-num">'+count(o.n)+'</span><strong>'+o.title+'</strong><span class="grow"></span>'+'</div>'
    const tile='<button type="button" class="dc-preview" data-preview="'+o.id+'" aria-label="'+o.title+' 전체 화면 확대">'+ic('expand',17)+'</button>'
    const stage=appScreens.preview(o.n,idx)
    const desc='<p class="dc-desc">'+o.description+'</p>'
@@ -40,18 +40,54 @@ const example=(()=>{
     '<button class="btn white dc-select" data-pick="'+o.id+'" aria-label="'+o.title+(gallery?' 비교에 담기':' 선택')+'"></button></article>'
  }
  function updatePicker(picks,gallery){
+   $('#summary').hidden=gallery
+   rejectAll.hidden=!gallery
    if(!gallery)return
    const tray=$('#shortlistTray')
    tray.innerHTML='<b>선택한 시안 <span>'+picks.length+'/3</span></b>'+[0,1,2].map(i=>{
      const opt=opts[0].options.find(o=>o.id===picks[i])
      return opt?'<button data-drop="'+opt.id+'" title="'+opt.title+' 빼기">'+count(opt.n)+' '+opt.title+ic('close',14)+'</button>':'<span class="empty-slot">'+ic('plus',14)+'</span>'
    }).join('')
-   $('#next').innerHTML='선택한 안 비교 '+ic('right')
+   $('#next').innerHTML='선택 확인 및 저장 '+ic('right')
  }
  function render(choices,idx,live){
    const base=choices[0]?.n??choices.find(Boolean)?.n??selectedDesigns()[0]??0
    const mix=idx>=0?axes.map(()=>choices[idx]?.n??base):choices.map(c=>c?.n??base)
    return appScreens.live(mix)
+ }
+ function saveSelection(){
+   const round=current(),picks=selectedDesigns()
+   if(picks.length!==3)return
+   const options=picks.map(n=>opts[0].options[n])
+   const notes=options.map(o=>'<label for="pickNote'+o.n+'">'+count(o.n)+' '+o.title+'</label>'+
+     '<textarea id="pickNote'+o.n+'" maxlength="400" rows="2" placeholder="이 안에서 살리고 싶은 부분">'+esc(round.firstNotes?.[o.design])+'</textarea>').join('')
+   modal('선택한 세 안 보내기','<p>의견은 비워도 됩니다. 저장한 파일을 이 대화에 첨부하면 에이전트가 세 안을 바탕으로 다음 시안을 만듭니다.</p>'+
+     notes+'<label for="firstComment">세 안에 공통으로 바라는 점</label><textarea id="firstComment" rows="2" maxlength="1200" placeholder="바꾸거나 피하고 싶은 점">'+esc(round.firstComment)+'</textarea>'+
+     '<div class="dialog-bottom"><button class="btn link" id="manual">직접 항목별 비교</button><button class="btn primary" id="sendSelection">'+ic('download',16)+'선택 파일 저장</button></div><p id="sendStatus" role="status"></p>','first-file')
+   for(const o of options)$('#pickNote'+o.n).oninput=e=>{(round.firstNotes??={})[o.design]=e.target.value;save()}
+   $('#firstComment').oninput=e=>{round.firstComment=e.target.value;save()}
+   $('#sendSelection').onclick=()=>{
+     const shortlist=options.map(o=>({id:o.design,number:o.n+1,title:o.title,comment:$('#pickNote'+o.n).value}))
+     download('design-selection-r1.json',{format:'design-press-selection-v1',projectId:'chat-apps',round:1,reviewId:round.id,shortlist,comment:$('#firstComment').value})
+     $('#sendStatus').textContent='다운로드한 design-selection-r1.json을 대화에 첨부해 주세요. 자동 전송되지 않습니다.'
+   }
+   $('#manual').onclick=()=>{pop.close();linkedSelection(picks,true);go(0)}
+ }
+ const rejectAll=document.createElement('button')
+ rejectAll.className='btn white'
+ rejectAll.id='rejectAll'
+ rejectAll.textContent='다 마음에 안듬'
+ $('#swap').before(rejectAll)
+ rejectAll.onclick=()=>{
+   const review=current()
+   askTaste({round:1,reviewId:review.id,
+     rejected:opts[0].options.map(o=>({id:o.design,title:o.title})),fixed:[],
+     previous:review.tasteFeedback,persist:taste=>{
+       review.tasteFeedback=taste
+       save()
+       return saved
+     }
+   })
  }
  const tray=document.createElement('div')
  tray.id='shortlistTray'
@@ -62,8 +98,8 @@ const example=(()=>{
    const stage=event.target.closest('[data-enlarge]')
    if(stage)preview(stage.dataset.enlarge)
  })
- return {id:'chat-apps',key:'design-press.chat-apps.v1',project:'AI 채팅 앱',steps:opts,linkedApps:true,
-   galleryTitle:'AI 채팅 앱 시안 10개',gallerySubtitle:'화면을 눌러 직접 사용해 보세요. 세 가지를 담으면 같은 항목끼리 비교할 수 있어요.',
+ return {id:'chat-apps',key:'design-press.chat-apps.v1',project:'AI 채팅 앱',steps:opts,linkedApps:true,showSources:false,
+   galleryTitle:'AI 채팅 앱 시안 10개',gallerySubtitle:'화면을 눌러 확대하고 + 버튼으로 3개를 담으세요. 저장한 파일을 대화에 첨부하면 다음 시안을 만들어 드립니다.',
    notice:'예시 대화입니다. 입력한 내용과 첨부 파일은 전송되지 않습니다.',
-   render,card,updatePicker,afterRender:appScreens.mount,connect:appScreens.connect}
+   render,card,updatePicker,saveSelection,afterRender:appScreens.mount,connect:appScreens.connect}
 })()

@@ -15,7 +15,7 @@ input[type=checkbox]{accent-color:var(--purple)}
 body.shortlisting .main-title{margin:34px 0 23px}
 h1{font-size:clamp(28px,2.5vw,39px);font-weight:720}
 #subtitle{font-size:15px;margin-top:7px}
-body.gallery-step #cards,body.gallery-step #cards.catalog{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+body.gallery-step #cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .card.candidate.dc-choice{padding:0;gap:0;overflow:hidden;border-radius:15px;border:1px solid var(--line);box-shadow:0 2px 5px #131c2906;min-width:0}
 .dc-choice .dc-stage{isolation:isolate;position:relative;cursor:zoom-in;overflow:hidden;border:0;border-bottom:1px solid var(--line)}
 .dc-choice.selected{border-color:var(--purple)!important;box-shadow:0 0 0 2px var(--purple)!important}
@@ -52,7 +52,6 @@ footer.row{position:sticky;bottom:0;z-index:4;background:#f8f9fbf2;border-top:1p
 #pop.wide .muted{font-size:13px}
 #pop.wide .origin-link{font-size:14px;font-family:inherit}
 @media(max-width:1180px){
- body.gallery-step #cards.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
  body.gallery-step #cards{gap:12px}
  .dc-title{gap:6px;padding-inline:12px}.dc-title strong{font-size:16px}
 }
@@ -65,7 +64,7 @@ footer.row{position:sticky;bottom:0;z-index:4;background:#f8f9fbf2;border-top:1p
 }
 @media(max-width:760px){
  .wrap{width:92%}
- body.gallery-step #cards,body.gallery-step #cards.catalog{grid-template-columns:1fr;gap:16px}
+ body.gallery-step #cards{grid-template-columns:1fr;gap:16px}
  .bar .brand{font-size:18px}.bar .project,.bar .barline{display:none}
  body.shortlisting .main-title{margin-top:20px;margin-bottom:14px}
  .main-title h1{font-size:24px}
@@ -362,4 +361,86 @@ footer.row{position:sticky;bottom:0;z-index:4;background:#f8f9fbf2;border-top:1p
  body:not(.shortlisting) footer.row{padding-block:9px}
  body:not(.shortlisting) .dc-stage:has(.l-focus) .l-scene{margin:auto;max-width:35dvh}
  body:not(.shortlisting) .dc-stage:has(.l-focus){background:#f6f8fb}
+}
+
+/* Show the entire decision set together. Only the preview opens the full app. */
+body.shortlisting .main-title{margin:clamp(13px,2.4vh,26px) 0 19px}
+.shortlisting h1{font-size:clamp(24px,2.35vw,35px)}
+.shortlisting #subtitle{font-size:14px;margin-top:4px}
+body.gallery-step.shortlisting #cards.catalog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.1vw,18px)}
+.shortlisting .card.dc-choice{display:grid;grid-template-columns:1fr auto;align-items:center;grid-template-rows:auto auto;border-radius:13px}
+.shortlisting .dc-stage{grid-column:1/-1}
+.shortlisting .dc-title{padding:13px 0 13px 12px;gap:7px}
+.shortlisting .dc-title strong{font-size:clamp(14px,1.1vw,17px);white-space:nowrap}
+.shortlisting .dc-num{font-size:12px}
+.shortlisting .dc-desc{display:none}
+.shortlisting .card .dc-select{margin:8px 10px 8px 3px;font-size:13px;min-height:32px;gap:4px;color:#304360;background:#f9faff;padding:0 9px}
+.shortlisting .dc-select[aria-pressed=true]{background:#245ce0!important;color:white!important}
+.shortlisting .dc-preview{width:26px;height:26px;right:7px;top:7px}
+.shortlisting .dc-preview svg{width:15px}
+.shortlisting footer.row{padding:13px 0;margin-top:19px}
+.shortlisting:has(#cards.catalog) .wrap{width:min(95%,1730px)}
+@media(max-height:780px) and (min-width:960px){
+ .shortlisting .bar{height:52px}
+ body.shortlisting .main-title{margin:12px 0}
+ .shortlisting h1{font-size:25px}
+ .shortlisting footer.row{padding:9px 0;margin-top:12px}
+ .shortlisting .l-scene{max-width:calc((100dvh - 318px) / 1.36);margin:auto}
+ .shortlisting .dc-stage{background:#f1f3f7}
+}
+@media(min-width:761px) and (max-width:1130px){
+ .shortlisting .card .dc-select{width:30px;font-size:0;gap:0;padding:0}
+ .shortlisting .dc-title{padding-left:8px;gap:4px}
+ .shortlisting .dc-title strong{font-size:13px}
+ .shortlisting .dc-num{font-size:11px}
+}
+@media(max-width:760px){
+ body.gallery-step.shortlisting #cards.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .shortlisting .bar{height:48px}
+ .shortlisting .dc-preview{width:21px;height:21px;top:4px;right:4px}
+ .shortlisting .dc-preview svg{width:12px}
+ .shortlisting .dc-title{padding:6px 0 6px 7px;gap:4px}
+ .shortlisting .dc-title strong{font-size:13px}
+ .shortlisting .dc-num{font-size:11px}
+ .shortlisting .card .dc-select{width:29px;min-height:28px;padding:0;font-size:0;gap:0;margin:4px 5px 4px 1px}
+ body.shortlisting .main-title{margin:10px 0}
+ .shortlisting .main-title h1{font-size:21px}
+ .shortlisting #subtitle{font-size:12px;word-break:keep-all}
+ .shortlisting footer.row{padding-block:6px;gap:4px;margin-top:9px}
+ .shortlisting #next{min-height:38px}
+ .shortlisting #shortlistTray button{height:27px}
+ .shortlisting #shortlistTray{min-height:18px}
+ .shortlisting .l-scene{max-width:max(116px,calc((100dvh - 426px) / 3.4));margin:auto}
+}
+
+.first-file .pane>label{margin:10px 0 6px}
+.first-file .pane textarea{min-height:54px;padding:8px 10px;font-size:14px}
+#sendStatus:not(:empty){margin:12px 0 0;color:#184db5}
+@media(max-width:760px){
+ .shortlisting .l-scene{max-width:max(92px,calc((100dvh - 465px) / 3.4))}
+ .shortlisting .dc-stage{background:#f1f3f7}
+}
+
+#pop.taste-dialog{width:min(680px,95vw);max-height:95dvh}
+.taste-dialog .dialog-head{padding:15px 20px}
+.taste-dialog .pane{padding:14px 20px 10px}
+.taste-dialog fieldset{border:0;padding:0;margin:16px 0}
+.taste-dialog legend,.taste-dialog label{padding:0;margin-bottom:7px;font-size:15px;font-weight:640}
+.taste-dialog fieldset div{display:flex;gap:6px;flex-wrap:wrap}
+.taste-dialog fieldset button{border:1px solid #d6deeb;padding:8px 12px;font-size:14px;border-radius:18px}
+.taste-dialog fieldset button[aria-pressed=true]{background:#e6eeff;border-color:#2d60cb;color:#153e9e}
+.taste-dialog textarea{font-size:14px;padding:10px 12px}
+.taste-dialog .dialog-bottom{margin:12px 0}
+#tasteStatus{margin:8px 0;color:#3b537e}
+.shortlisting .main-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shortlisting .main-title .tools{flex:none}
+@media(max-width:760px){
+ .shortlisting .main-title{display:grid;grid-template-columns:1fr auto;gap:3px}
+ .shortlisting .main-title>div:first-child{display:contents}
+ .shortlisting .main-title .tools{grid-column:2;grid-row:1}
+ .shortlisting #subtitle{grid-column:1/-1}
+ #rejectAll{padding:0 7px;font-size:12px}
+ .taste-dialog .pane{padding:12px}
+ .taste-dialog fieldset button{font-size:13px;padding:7px 10px}
+ .taste-dialog .dialog-bottom .btn{padding:0 9px;font-size:12px}
 }

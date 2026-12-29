@@ -65,7 +65,7 @@ function updateListing(){
    const on=gallery?picks.includes(id):id===row().choice
    el.classList.toggle('selected',on)
    tag.setAttribute('aria-pressed',String(on))
-   tag.innerHTML=on?ic('check',16)+(gallery?'담음':'최종 선택'):gallery?ic('plus',15)+'비교에 담기':'이 안 선택'
+   tag.innerHTML=on?ic('check',16)+(gallery?'담음':'최종 선택'):gallery?ic('plus',15)+(linked()?'담기':'비교에 담기'):'이 안 선택'
    tag.disabled=!on&&gallery&&picks.length===3
  }
 }
@@ -149,6 +149,6 @@ $('#cards').addEventListener('input',e=>{
 function showSources(){
  const labels={component:'원본 부품 사용',adapted:'동작 응용',rule:'가이드라인',photo:'자료 사진'}
  const items=designSources.mode==='original'?'<p>'+esc(designSources.reason)+'</p>':
- designSources.sources.map(s=>'<section class="storage-box"><h3><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.name)+' ↗</a></h3><p>'+esc(labels[s.kind])+' · '+esc(s.via.join(' / '))+'</p><p>'+esc(s.observed)+'</p><p>'+esc(s.usage)+'</p></section>').join('')
+ designSources.sources.map(s=>'<section class="storage-box"><h3><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.name)+' ↗</a></h3><p>'+esc(labels[s.kind])+' · '+esc(s.via.join(' / '))+'</p><p>'+esc(s.observed)+'</p><p>'+esc(s.usage)+'</p>'+(s.difference?'<p>차이 · '+esc(s.difference)+'</p>':'')+'</section>').join('')
  modal('출처와 적용 근거',items+'<div class="dialog-bottom"><button class="btn black" data-close>닫기</button></div>','review')
 }

@@ -44,3 +44,9 @@ design-press-taste*.json
 !examples/chat-apps/media/bijarim.jpg
 !docs/images/*.png
 !docs/images/*.jpg
+design-selection*.json
+design-variants*.json
+/Chat-Round*.html
+design-feedback*.json
+/examples/chat-apps/astryx-vendor/
+/examples/chat-apps/prompt-vendor/

@@ -118,7 +118,7 @@ function render(keepEditors=false){
  $('#skip').disabled=r.locked
  $('#proof')?.remove()
  if(isGallery(s))showCandidates(opts,score,keepEditors)
- if(designSources.mode==='reference'){
+ if(designSources.mode==='reference'&&example.showSources!==false){
    $('.tools').insertAdjacentHTML('afterbegin','<button class="btn white" id="proof">출처와 적용 근거 ↗</button>')
    $('#proof').onclick=showSources
  }
@@ -169,7 +169,7 @@ function preview(id,back=false){
  const title=opt?opt.title:'선택을 조합한 화면'
  const settings=choicesFor(opt?state.pos:-1,opt)
  modal(title,example.render(settings,opt?state.pos:-1,true)+
- '<div class="dialog-bottom">'+(opt?originLink(opt):'')+'<span class="muted">'+esc(example.notice)+'</span>'+
+ '<div class="dialog-bottom">'+(opt&&example.showSources!==false?originLink(opt):'')+'<span class="muted">'+esc(example.notice)+'</span>'+
  (back?'<button class="btn white" id="back">결과로 돌아가기</button>':'<button class="btn primary" id="pick" '+(row().locked&&id!==row().choice?'disabled':'')+'>이 시안 선택 '+ic('check')+'</button>')+'</div>','wide')
  $('.dialog-head .grow').insertAdjacentHTML('afterend','<button class="iconbtn on" id="desktop" title="넓은 화면" aria-label="넓은 화면">'+ic('monitor')+'</button><button id="phone" class="iconbtn" title="좁은 화면" aria-label="좁은 화면">'+ic('phone')+'</button>')
  const compact=value=>{pop.querySelector('.live').classList.toggle('compact',value);$('#phone').classList.toggle('on',value);$('#desktop').classList.toggle('on',!value)}
@@ -349,6 +349,7 @@ $('#next').onclick=()=>{
    if(!shortlist().length)return
    if(linked()){
      if(shortlist().length!==3)return
+     if(example.saveSelection)return example.saveSelection()
      linkedSelection(selectedDesigns(),true)
    }else row().comparing=true
    render();window.scrollTo(0,0);return

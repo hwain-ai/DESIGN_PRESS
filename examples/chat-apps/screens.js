@@ -94,7 +94,7 @@ const appScreens=(()=>{
  function frame(mix){
    const [l,n,t,f,r,c]=mix
    const native=mix.every(v=>v===3)
-   const introScreen=l===1
+   const introScreen=l===1&&mix.every(n=>n===1)
    const landing='<div class="l-welcome"><span>'+icon('aperture',19)+' 반가워요, 여행자님</span><h2>무엇부터 시작할까요?</h2></div>'
    const inputs=writer(c)
    const transcript='<div class="l-stream" role="log" '+(introScreen?'hidden':'')+'><div class="l-inner">'+body(r)+'</div></div>'
@@ -102,6 +102,9 @@ const appScreens=(()=>{
       (introScreen?landing:'')+inputs+(introScreen?'<div class="l-first">'+[ask,'주말에 읽을 책을 추천해 줘','회의록을 정리해 줘'].map((p,i)=>btn('ask',icon(['map','book-open','edit-3'][i],18)+p)).join('')+'</div>':'')
    return '<div class="lumi layout-'+l+' nav-'+n+' tone-'+t+' type-'+f+' reply-'+r+' input-'+c+(introScreen?' start-page':'')+'" style="'+style(t)+'">'+
     side(n)+btn('toggle','','메뉴 닫기','class="l-scrim"')+'<div class="l-room">'+top(n,l)+'<div class="l-page"><div class="l-main">'+pane+'</div>'+panel(l)+'</div></div><div class="l-overlay" hidden></div><div role="status" hidden class="l-toast"></div></div>'
+ }
+ function thumbnail(mix){
+   return '<div class="l-scene" aria-hidden="true" inert><div class="l-scaled">'+frame(mix)+'</div></div>'
  }
  function preview(n,idx){
    const mix=Array(6).fill(n)
@@ -112,7 +115,7 @@ const appScreens=(()=>{
     '<div class="l-detail l-fragment reply-'+n+' type-'+n+'" style="'+style(n)+'">'+body(n)+'</div>',
     '<div class="l-detail input-'+n+'" style="'+style(n)+'">'+writer(n)+'</div>'
    ][idx]
-   return '<div class="l-scene" aria-hidden="true" inert><div class="l-scaled">'+frame(mix)+'</div></div>'+
+   return thumbnail(mix)+
      (focus?'<div class="l-focus" aria-hidden="true" inert>'+focus+'</div>':'')
  }
  function live(mix){
@@ -172,6 +175,7 @@ const appScreens=(()=>{
        removeWelcome();find('.l-stream').hidden=false
        field.value='';field.oninput();field.focus();return
      }
+     if(box.classList.contains('start-page'))find('.l-inner').replaceChildren()
      removeWelcome()
      const msg=q.includes('비가')?'비가 오면 세화의 서점과 송당의 작은 찻집을 연결해 보세요.':q.includes('차 없이')?'세화에 머물며 하루에 한 마을씩 돌아보세요.':q.includes('준비물')?'걷기 좋은 운동화와 얇은 바람막이를 챙겨 보세요.':q.includes('제주')?intro+' '+text.join(' '):'메시지를 확인했어요. 이 대화는 시안의 동작을 확인하기 위한 예시입니다.'
      const stream=find('.l-stream')
@@ -191,7 +195,16 @@ const appScreens=(()=>{
        else if(root.clientWidth<690||[1,5,6].includes(n))box.classList.add('nav-open')
        else box.classList.toggle('nav-closed')
      }
-     if(op==='new'){threadBody('<h2>새 대화</h2>'+nextAsk());find('textarea').focus();find('.l-topic').textContent='새 대화'}
+     if(op==='new'){
+       threadBody('<h2>새 대화</h2>'+nextAsk())
+       if(l===1){
+         find('.l-stream').hidden=true;box.classList.add('start-page')
+         find('.l-compose').insertAdjacentHTML('beforebegin','<div class="l-welcome"><span>'+icon('aperture',19)+' 반가워요, 여행자님</span><h2>무엇부터 시작할까요?</h2></div>')
+         find('.l-compose').insertAdjacentHTML('afterend','<div class="l-first">'+btn('ask',ask)+'</div>')
+         find('.l-inner').innerHTML=body(r)
+       }
+       find('textarea').focus();find('.l-topic').textContent='새 대화'
+     }
      if(op==='save'||op==='up'||op==='down'||op==='search-mode'){
        const enabled=b.getAttribute('aria-pressed')!=='true'
        b.setAttribute('aria-pressed',String(enabled));info(enabled?'미리보기에 반영했어요.':'선택을 취소했어요.')
@@ -235,5 +248,5 @@ const appScreens=(()=>{
    }
    return ()=>clearTimeout(ticker)
  }
- return {preview,live,mount,connect}
+ return {preview,thumbnail,live,mount,connect}
 })()

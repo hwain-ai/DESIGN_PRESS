@@ -18,6 +18,14 @@
 | [Feather](https://feathericons.com/) | 아이콘의 크기와 선 굵기는 어떤가? | 아이콘 이름, 그림의 실제 크기, 선 굵기, 누를 수 있는 영역의 크기를 각각 확인한다. |
 | [Viewport UI](https://viewportui.com/) | 특정 장면에서 무엇이 어떻게 움직이는가? | 작품별 주소, 제작자, 시점, 변화 조건과 전후 장면. 정지 이미지 한 장으로 속도를 판단하지 않는다. |
 
+## Astryx 전체 앱 원본 확인
+
+1. 공식 Playground에서 [02 · AI Chat Landing](https://astryx.atmeta.com/playground?template=ai-chat-landing)과 [03 · AI Chat Conversation](https://astryx.atmeta.com/playground?template=ai-chat)을 각각 연다. `Build finished`가 나오면 `iframe[title="Preview"]`(앱이 실행되는 영역)만 같은 크기로 캡처한다. 검토 시 두 원본은 1388×826px이었다.
+2. 설치된 CLI(명령어 도구)에서 `astryx template ai-chat-landing`과 `astryx template ai-chat`을 실행한다. 출력 경로를 생략하면 원본 코드만 읽는다. 02는 중앙 입력창 위의 첨부 5개와 아래 주제 4개, 03은 대화와 문서 사이의 너비 조절과 767px 이하의 문서 열기 방식을 확인한다.
+3. [Astryx MCP](https://github.com/meta/astryx/blob/main/packages/cli/clients/cli/commands/mcp.doc.mjs)(AI용 도구 연결)를 쓴다면 읽기 전용 서버 `astryx mcp --docs-only`에서 `tools/list`로 `template`을 찾는다. `tools/call`로 그 도구에 `{"name":"ai-chat-landing"}`, `{"name":"ai-chat"}`을 각각 전달하고 응답 본문의 `data.source`를 확인한다. CLI와 Core 0.7.36에서 두 템플릿 모두 MCP와 CLI의 소스가 앞뒤 공백을 제외하고 일치했다.
+
+원본 코드 조회와 시안에서의 부품 사용을 따로 기록한다. 02와 03은 원본의 배치를 한국어 여행 화면에 응용한 사례다.
+
 ## 설계 원칙
 
 | 출처 | 확인할 내용 |

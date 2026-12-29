@@ -621,7 +621,7 @@ function updateListing(){
    const on=gallery?picks.includes(id):id===row().choice
    el.classList.toggle('selected',on)
    tag.setAttribute('aria-pressed',String(on))
-   tag.innerHTML=on?ic('check',16)+(gallery?'담음':'최종 선택'):gallery?ic('plus',15)+'비교에 담기':'이 안 선택'
+   tag.innerHTML=on?ic('check',16)+(gallery?'담음':'최종 선택'):gallery?ic('plus',15)+(linked()?'담기':'비교에 담기'):'이 안 선택'
    tag.disabled=!on&&gallery&&picks.length===3
  }
 }
@@ -705,7 +705,7 @@ $('#cards').addEventListener('input',e=>{
 function showSources(){
  const labels={component:'원본 부품 사용',adapted:'동작 응용',rule:'가이드라인',photo:'자료 사진'}
  const items=designSources.mode==='original'?'<p>'+esc(designSources.reason)+'</p>':
- designSources.sources.map(s=>'<section class="storage-box"><h3><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.name)+' ↗</a></h3><p>'+esc(labels[s.kind])+' · '+esc(s.via.join(' / '))+'</p><p>'+esc(s.observed)+'</p><p>'+esc(s.usage)+'</p></section>').join('')
+ designSources.sources.map(s=>'<section class="storage-box"><h3><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.name)+' ↗</a></h3><p>'+esc(labels[s.kind])+' · '+esc(s.via.join(' / '))+'</p><p>'+esc(s.observed)+'</p><p>'+esc(s.usage)+'</p>'+(s.difference?'<p>차이 · '+esc(s.difference)+'</p>':'')+'</section>').join('')
  modal('출처와 적용 근거',items+'<div class="dialog-bottom"><button class="btn black" data-close>닫기</button></div>','review')
 }
 
@@ -873,7 +873,7 @@ function render(keepEditors=false){
  $('#skip').disabled=r.locked
  $('#proof')?.remove()
  if(isGallery(s))showCandidates(opts,score,keepEditors)
- if(designSources.mode==='reference'){
+ if(designSources.mode==='reference'&&example.showSources!==false){
    $('.tools').insertAdjacentHTML('afterbegin','<button class="btn white" id="proof">출처와 적용 근거 ↗</button>')
    $('#proof').onclick=showSources
  }
@@ -924,7 +924,7 @@ function preview(id,back=false){
  const title=opt?opt.title:'선택을 조합한 화면'
  const settings=choicesFor(opt?state.pos:-1,opt)
  modal(title,example.render(settings,opt?state.pos:-1,true)+
- '<div class="dialog-bottom">'+(opt?originLink(opt):'')+'<span class="muted">'+esc(example.notice)+'</span>'+
+ '<div class="dialog-bottom">'+(opt&&example.showSources!==false?originLink(opt):'')+'<span class="muted">'+esc(example.notice)+'</span>'+
  (back?'<button class="btn white" id="back">결과로 돌아가기</button>':'<button class="btn primary" id="pick" '+(row().locked&&id!==row().choice?'disabled':'')+'>이 시안 선택 '+ic('check')+'</button>')+'</div>','wide')
  $('.dialog-head .grow').insertAdjacentHTML('afterend','<button class="iconbtn on" id="desktop" title="넓은 화면" aria-label="넓은 화면">'+ic('monitor')+'</button><button id="phone" class="iconbtn" title="좁은 화면" aria-label="좁은 화면">'+ic('phone')+'</button>')
  const compact=value=>{pop.querySelector('.live').classList.toggle('compact',value);$('#phone').classList.toggle('on',value);$('#desktop').classList.toggle('on',!value)}
@@ -1104,6 +1104,7 @@ $('#next').onclick=()=>{
    if(!shortlist().length)return
    if(linked()){
      if(shortlist().length!==3)return
+     if(example.saveSelection)return example.saveSelection()
      linkedSelection(selectedDesigns(),true)
    }else row().comparing=true
    render();window.scrollTo(0,0);return
