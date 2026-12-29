@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>Forma 디자인 스튜디오</title>
 <style>*{box-sizing:border-box}
 :root{--purple:#5c4bef;--line:#e1e3ed;--dim:#707589;--fg:#191d2d;font-family:Pretendard,"Pretendard Variable","Malgun Gothic",Arial,sans-serif;color:var(--fg);background:#f8f9fc;font-synthesis:none;letter-spacing:-.02em}
@@ -170,6 +170,46 @@ input[type=checkbox]{accent-color:var(--purple);width:17px;height:17px}
  .note-actions:not(:has(#scoreLabel:not([hidden]))){display:none}
 }
 
+.storage-box{padding:16px 0;border-top:1px solid var(--line)}
+.storage-box h3{font-weight:650;font-size:17px}
+.storage-box p{font-size:14px;margin:7px 0 12px;line-height:1.55;color:var(--dim)}
+.storage-box button+p{margin:8px 0 0;font-size:13px}
+.sync-note{margin:0!important;border-radius:12px;background:#f5f5f6;padding:12px;overflow-wrap:anywhere}
+@media(max-width:950px){#storage span{display:none}.bar #storage{padding-inline:7px}}
+@media(max-width:430px){.bar #history,.bar #summary{padding-inline:7px;font-size:12px;gap:3px}.bar #history svg,.bar #summary svg{display:none}.bar .brand{font-size:19px}}
+
+.process{display:flex;align-items:center;gap:12px;color:#808080;font-size:14px}
+.process b,.process button{font-weight:500}
+.process b.on{color:#151515;font-weight:700}
+.process span{width:30px;height:1px;background:#d2d2d2}
+.source-tip{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:560}
+.source-tip a,.origin-link{color:#606060;text-underline-offset:3px;text-decoration:none}
+.source-tip a:hover,.origin-link:hover{text-decoration:underline;color:#111}
+.origin-link{font-size:12px;font-family:Consolas,monospace}
+.candidate .iconbtn{border:1px solid var(--line);border-radius:8px;width:29px;height:29px}
+body.gallery-step #cards{gap:16px;align-items:stretch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#cards.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.gallery-step #cards[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.gallery-step #cards[data-count="1"]{grid-template-columns:1fr}
+.card.candidate{box-shadow:0 1px 2px #00000005;padding:17px 18px 14px;display:flex;flex-direction:column;gap:6px;border:1px solid #dededf;border-radius:15px;background:#fff;overflow:visible}
+.card.candidate.selected{border-color:#181818;box-shadow:inset 0 0 0 1px #181818}
+.candidate h3{font-size:17px;letter-spacing:-.03em;font-weight:650}
+.candidate .explain{font-size:14px;margin:0;color:#6b6b6b}
+.catalog-caption,.candidate-end{display:flex;align-items:center;gap:9px}
+.catalog-caption .idx{font:500 12px/1.3 Consolas,monospace;color:#777;letter-spacing:.01em;padding-inline-end:10px;border-right:1px solid #ccc}
+.catalog-caption small{font-size:12px;color:#6b6b6b}
+.component-stage{margin:10px -8px;flex:1;display:flex;align-items:center}
+.candidate-end{min-height:34px}
+.candidate-end button{min-height:31px;font-size:13px;padding:0 11px}
+.candidate-end [aria-pressed=true]{background:#202020;color:white;border-color:#202020}
+.rationale{font-size:13px;line-height:1.4;display:grid;gap:7px;color:#4b4b4b;margin-bottom:10px}
+.rationale textarea{font-size:14px;padding:9px;color:#202020}
+.shortlisting .notes{display:none}
+
+@media(min-width:1600px){#cards.catalog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1050px){body.gallery-step #cards,body.gallery-step #cards.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){body.gallery-step #cards,body.gallery-step #cards.catalog,body.gallery-step #cards[data-count="2"]{grid-template-columns:1fr;overflow:visible;padding:0}}
+
 .mock{color:var(--ink);background:var(--paper);position:relative;isolation:isolate;display:flex;overflow:hidden;container-type:inline-size;font-weight:500}
 .mock button{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:inherit;padding:0;flex-shrink:0}
 .mock button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -291,6 +331,7 @@ input[type=checkbox]{accent-color:var(--purple);width:17px;height:17px}
   <span class="barline"></span><span class="project"></span>
   <div class="grow"></div>
   <span id="saveStatus"></span>
+  <button id="storage" class="btn white" title="취향 동기화" aria-label="취향 동기화" data-ic="swap"><span>동기화</span></button>
   <button id="history" class="btn white" data-ic="heart">취향 기록</button>
   <button id="summary" class="btn black" data-ic="layers">결과 보기</button>
  </div>
@@ -313,6 +354,7 @@ input[type=checkbox]{accent-color:var(--purple);width:17px;height:17px}
 <dialog id="pop" aria-labelledby="dialogTitle"></dialog>
 <div role="status" id="toast" hidden></div>
 <script>'use strict';
+const designSources={"mode":"legacy","reason":"이전 버전 선택 기록을 이어 보기 위한 자체 시안입니다. coss와 prompt-kit의 입력 동작만 참고했습니다."};
 const $ = selector=>document.querySelector(selector)
 const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const shapes = {
@@ -340,6 +382,326 @@ const shapes = {
  more:'M6 12h.1m5.9 0h.1m5.9 0h.1'
 }
 function ic(name,size=18){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(name==='more'?3:1.8)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+shapes[name]+'"/></svg>'}
+
+// The caller provides the directory handle only after the user chooses a folder.
+const tasteStore = (() => {
+  const format = 'design-press-taste-v1'
+  const folderName = 'design-press-taste'
+  const identifier = value => typeof value === 'string' && /^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(value)
+  const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
+  const fileName = record => 'taste-' + record.projectId + '-' + record.reviewId + '.json'
+  const invalid = () => { throw Error('취향 기록 형식이나 버전을 확인하세요.') }
+
+  // Rebuild from an allowlist so user comments, names and attachments cannot pass through.
+  function validate(record) {
+    if (record?.schemaVersion !== 1 || !identifier(record.projectId) ||
+        typeof record.reviewId !== 'string' || !uuid.test(record.reviewId) ||
+        typeof record.updatedAt !== 'string' || !Number.isFinite(Date.parse(record.updatedAt)) ||
+        new Date(record.updatedAt).toISOString() !== record.updatedAt || !Array.isArray(record.votes)) invalid()
+    const seen = new Set()
+    const votes = record.votes.map(vote => {
+      if (!identifier(vote?.step) || !identifier(vote.id) || seen.has(vote.id) ||
+          typeof vote.trait !== 'string' || !vote.trait.trim() || ![1,-1].includes(vote.value)) invalid()
+      seen.add(vote.id)
+      return {step:vote.step, id:vote.id, trait:vote.trait, value:vote.value}
+    })
+    votes.sort((a,b) => a.id < b.id ? -1 : 1)
+    return {schemaVersion:1, projectId:record.projectId, reviewId:record.reviewId, updatedAt:record.updatedAt, votes}
+  }
+
+  function merge(...groups) {
+    const byReview = new Map()
+    for (const group of groups) {
+      if (!Array.isArray(group)) invalid()
+      for (const input of group) {
+        const next = validate(input)
+        const key = fileName(next)
+        const prev = byReview.get(key)
+        if (prev && prev.updatedAt === next.updatedAt &&
+            JSON.stringify(prev.votes) !== JSON.stringify(next.votes)) {
+          throw Error('같은 시각에 다른 선택이 저장되어 병합할 수 없습니다. ' + key)
+        }
+        if (!prev || prev.updatedAt < next.updatedAt) byReview.set(key, next)
+      }
+    }
+    return [...byReview.values()]
+  }
+
+  function records(history, steps, projectId) {
+    return merge(history.filter(r => r.approved === true).map(r => {
+      const votes = []
+      // An empty vote list supersedes a previously shared review after opt-out.
+      if (r.use === true) steps.forEach((step, i) => {
+        const row = r.rows[i]
+        for (const option of step.options) {
+          const picked = row.choice === option.id
+          if (picked ? row.rate === false || row.skipped : !row.declined.includes(option.id)) continue
+          votes.push({step:step.id, id:option.id, trait:option.trait, value:picked ? 1 : -1})
+        }
+      })
+      return {schemaVersion:1, projectId, reviewId:r.id, updatedAt:r.date, votes}
+    }))
+  }
+
+  function tally(inputs, steps, projectId) {
+    const options = new Map()
+    for (const step of steps) for (const {id,trait} of step.options) {
+      options.set(id, {step:step.id, id, trait, selected:0, rejected:0, score:0})
+    }
+    let sessions = 0
+    for (const record of merge(inputs)) {
+      if (record.projectId !== projectId) continue
+      let counted = false
+      for (const vote of record.votes) {
+        const current = options.get(vote.id)
+        if (!current || current.step !== vote.step || current.trait !== vote.trait) continue
+        current[vote.value === 1 ? 'selected' : 'rejected']++
+        current.score += vote.value
+        counted = true
+      }
+      if (counted) sessions++
+    }
+    const tally = [...options.values()].filter(x => x.selected || x.rejected)
+    return {sessions, tally, suggestions:tally.filter(x=>x.score>=2).map(x=>x.trait), avoid:tally.filter(x=>x.score<=-2).map(x=>x.trait)}
+  }
+
+  function pack(inputs) { return {format, records:merge(inputs)} }
+  function unpack(input) {
+    if (input?.format !== format) invalid()
+    return merge(input.records)
+  }
+
+  async function writeOne(folder, record, previous) {
+    const name = fileName(record)
+    const handle = await folder.getFileHandle(name, {create:previous === undefined})
+    // RISK(race): reject edits made after the directory scan instead of replacing them.
+    const writer = await handle.createWritable({mode:'exclusive'})
+    try {
+      if (await (await handle.getFile()).text() !== (previous ?? '')) {
+        throw Error('파일이 바뀌었습니다. 다시 동기화하세요. ' + name)
+      }
+      await writer.write(JSON.stringify(record,null,2) + '\n')
+      await writer.close()
+    } catch (error) {
+      await writer.abort().catch(abortError => console.warn('취향 파일 저장 취소 실패',abortError))
+      throw error
+    }
+  }
+
+  async function sync(root, inputs) {
+    const local = merge(inputs)
+    if (new Set(local.map(r=>r.projectId)).size > 1) throw Error('한 번에 한 프로젝트만 저장할 수 있습니다.')
+    const create = local.some(r=>r.votes.length > 0)
+    let folder
+    try {
+      folder = await root.getDirectoryHandle(folderName,{create})
+    } catch (error) {
+      if (!create && error.name === 'NotFoundError') return {records:local,written:0}
+      throw Error('선택한 폴더에 접근할 수 없습니다. 폴더 권한을 확인하세요.',{cause:error})
+    }
+    const remote = []
+    const source = new Map()
+    // Validate the complete set before the first write, including any synced conflict copies.
+    let reading
+    try {
+      for await (const [name,handle] of folder.entries()) {
+        if (handle.kind !== 'file' || !name.startsWith('taste-') || !name.endsWith('.json')) continue
+        reading = name
+        const text = await (await handle.getFile()).text()
+        const record = validate(JSON.parse(text))
+        if (fileName(record) !== name) invalid()
+        source.set(name,text)
+        remote.push(record)
+        reading = null
+      }
+    } catch (error) {
+      if (!reading) throw Error('취향 폴더를 열 수 없습니다. 읽기 권한을 확인하세요.',{cause:error})
+      throw Error('취향 파일을 읽지 못했습니다. 형식이나 충돌 사본을 확인하세요. ' + reading,{cause:error})
+    }
+    const merged = merge(remote, local)
+    let written = 0
+    // Remote records win ties. Do not create a file for a review that was never shared.
+    for (const record of merged) {
+      const name = fileName(record)
+      const previous = source.get(name)
+      if (previous === undefined ? !record.votes.length : JSON.parse(previous).updatedAt >= record.updatedAt) continue
+      try {
+        await writeOne(folder,record,previous)
+        written++
+      } catch (error) {
+        throw Error('저장 중단 · 완료 ' + written + '건. 파일이나 쓰기 권한을 확인하세요. ' + name,{cause:error})
+      }
+    }
+    return {records:merged,written}
+  }
+  return {records,merge,tally,pack,unpack,sync}
+})()
+
+// The offline HTML and the optional Node CLI use the same validator.
+if (typeof module !== 'undefined' && module.exports) module.exports = tasteStore
+
+// The browser remains the working copy. External files contain votes, never the draft.
+function localVotes(){
+ return tasteStore.records(state.history,steps,example.id)
+}
+function allVotes(){
+ return tasteStore.merge(state.importedVotes||[],localVotes())
+}
+function applyImported(records){
+ const matching=records.filter(r=>r.projectId===example.id)
+ if(records.length&&!matching.length)throw Error('이 프로젝트와 일치하는 취향 기록이 없습니다.')
+ const combined=tasteStore.merge(state.importedVotes||[],matching)
+ tasteStore.merge(combined,localVotes())
+ state.importedVotes=combined
+ if(!state.history.some(r=>r.id===current().id)&&!current().rows.some(r=>r.choice||r.comment||r.declined.length||r.shortlist?.length)){
+   current().order=null
+ }
+ render()
+}
+function openStorage(){
+ const supported=typeof window.showDirectoryPicker==='function'
+ const records=localVotes()
+ const included=records.filter(r=>r.votes.length).length
+ modal('취향 동기화',
+   '<p>이 프로젝트의 확정 기록 중 '+included+'회분에 점수가 있습니다. 코멘트와 첨부 파일은 공유하지 않습니다.</p>'+
+   '<section class="storage-box"><h3>Google Drive 또는 내 폴더</h3><p>데스크톱용 Google Drive의 개인 폴더나 내 PC의 전용 폴더를 선택하세요. <b>design-press-taste</b> 폴더에서 최근 기록을 읽고 이 PC에서 확정한 점수만 저장합니다.</p>'+
+   '<button class="btn black" id="syncFolder" '+(supported?'':'disabled')+'>'+ic('swap')+'폴더 선택 후 동기화</button>'+
+   '<p>'+(supported?'버튼을 누른 시점에 한 번만 실행됩니다. 공유 폴더와 공개 저장소는 피하세요.':'여기서는 폴더 선택을 지원하지 않습니다. 아래 파일 방식으로 옮기거나 지원되는 데스크톱 브라우저를 사용하세요.')+'</p></section>'+
+   '<section class="storage-box"><h3>점수 파일로 옮기기</h3><p>다른 기기에서 불러와도 같은 회차는 한 번만 반영합니다. 현재 프로젝트의 추천 정보만 들어갑니다.</p>'+
+   '<div class="row"><button class="btn white" id="tasteDownload">'+ic('download',16)+'내보내기</button><button class="btn white" id="tasteImport">불러오기</button><input hidden type="file" id="tasteFile" accept=".json"></div></section>'+
+   '<p class="sync-note" id="syncNote" role="status">저장 항목 · 프로젝트와 회차 ID, 시각, 선택·거절한 후보의 ID, 특징, 점수. 철회한 회차는 이전 선택을 지우기 위해 빈 점수로 표시합니다.</p>'+
+   '<div class="dialog-bottom"><button class="btn white" id="showHistory">취향 기록 보기</button><button class="btn black" data-close>닫기</button></div>')
+ const note=$('#syncNote')
+ const message=text=>{note.textContent=text}
+ const fail=error=>message(error.name==='AbortError'?'폴더 선택을 취소했습니다.':error.name==='NotAllowedError'?'폴더 읽기와 쓰기 권한이 필요합니다.':error.message||'취향 파일을 확인하세요.')
+ $('#showHistory').onclick=historyPanel
+ $('#tasteDownload').onclick=()=>{
+   const toExport=allVotes()
+   if(!toExport.length){message('아직 확정된 비교가 없습니다. 먼저 결과를 확정하세요.');return}
+   download('design-press-taste.json',tasteStore.pack(toExport))
+   message('파일을 내보냈습니다. 전체 코멘트까지 옮기려면 취향 기록에서 별도로 백업하세요.')
+ }
+ $('#tasteImport').onclick=()=>$('#tasteFile').click()
+ $('#tasteFile').onchange=async event=>{
+   const file=event.target.files[0]
+   if(!file)return
+   try{
+     const input=JSON.parse(await file.text())
+     const rows=tasteStore.unpack(input)
+     applyImported(rows)
+     message('점수를 합쳤습니다. 현재 추천 반영 '+profile().sessions+'회. 기존 선택은 유지됩니다.'+(saved?'':' 브라우저에 저장하지 못했습니다.'))
+   }catch(error){fail(error)}
+   event.target.value=''
+ }
+ $('#syncFolder').onclick=async e=>{
+   const button=e.currentTarget
+   try{
+     button.disabled=true
+     const dir=await window.showDirectoryPicker({id:'designpress',mode:'readwrite'})
+     if(!confirm('선택한 “'+dir.name+'” 안에 취향 점수 파일을 읽고 쓸까요? 폴더에 접근할 수 있는 사람도 점수를 볼 수 있습니다.'))return
+     message('동기화 중입니다. 완료될 때까지 이 화면을 유지해 주세요.')
+     const result=await tasteStore.sync(dir,records)
+     applyImported(result.records.filter(r=>r.projectId===example.id))
+     message('이 기기의 폴더에 '+result.written+'건을 저장했습니다. 추천에 반영된 기록은 '+profile().sessions+'회입니다. Drive 업로드 상태는 Drive에서 확인하세요.'+(saved?'':' 브라우저에 저장하지 못했습니다.'))
+   }catch(error){fail(error)}
+   finally{button.disabled=false}
+ }
+}
+
+// Shortlisting records curiosity and reasons. Only final choices are scored.
+const isGallery = s=>s.options.length===10
+const browsing = ()=>isGallery(step())&&!row().comparing
+const shortlist = ()=>row().shortlist??[]
+function validShortlist(r,s){
+ if(!isGallery(s))return !r.shortlist&&!r.comparing
+ const picks=r.shortlist??[]
+ return Array.isArray(picks)&&picks.length<=3&&new Set(picks).size===picks.length&&
+  picks.every(id=>findOption(s,id))&&(!r.comparing||picks.length>0)&&
+  (!r.reasons||typeof r.reasons==='object'&&Object.entries(r.reasons).every(([id,msg])=>findOption(s,id)&&typeof msg==='string'&&msg.length<=400))
+}
+function originLink(option){
+ const src=option.source||designSources.sources?.find(x=>x.name===option.sourceName)?.url
+ if(!src||!/^https:\/\//.test(src))return ''
+ return '<a class="origin-link" target="_blank" rel="noreferrer noopener" href="'+esc(src)+'" title="원본 코드 열기">'+esc(option.sourceLabel||'원본')+' ↗</a>'
+}
+function updateListing(){
+ const picks=shortlist()
+ const gallery=browsing()
+ $('#next').innerHTML=gallery?('선택한 안 비교 · '+picks.length+'/3 '+ic('right',18)):(state.pos===steps.length-1?'결과 확인':'다음 항목')+ic('right',18)
+ $('#next').disabled=gallery&&!picks.length
+ for(const el of document.querySelectorAll('[data-candidate]')){
+   const id=el.dataset.candidate,tag=el.querySelector('[data-pick]')
+   const on=gallery?picks.includes(id):id===row().choice
+   el.classList.toggle('selected',on)
+   tag.setAttribute('aria-pressed',String(on))
+   tag.innerHTML=on?ic('check',16)+(gallery?'담음':'최종 선택'):gallery?ic('plus',15)+'비교에 담기':'이 안 선택'
+   tag.disabled=!on&&gallery&&picks.length===3
+ }
+}
+function galleryCard(o,score){
+ const inList=browsing()
+ const selected=score.tally.some(x=>x.id===o.id&&x.score>=2)
+ return '<article class="card candidate" data-candidate="'+o.id+'">'+
+   '<div class="catalog-caption"><span class="idx">'+String(o.n+1).padStart(2,'0')+'</span><h3>'+esc(o.title)+'</h3>'+
+   (row().declined.includes(o.id)?'<small>거절함</small>':selected?'<small>자주 선택</small>':'')+
+   '<span class="grow"></span><button class="iconbtn" data-preview="'+o.id+'" aria-label="'+esc(o.title)+' 확대">'+ic('expand',17)+'</button></div>'+
+   '<p class="explain">'+esc(o.description)+'</p><div class="component-stage">'+example.render(choicesFor(state.pos,o),state.pos,!inList)+'</div>'+
+   (inList?'':'<label class="rationale">'+esc(o.tryText||'마음에 든 부분')+'<textarea data-reason="'+o.id+'" rows="2" maxlength="400" placeholder="이 안에서 유지할 점이나 아쉬운 점">'+esc(row().reasons?.[o.id])+'</textarea></label>')+
+   '<div class="candidate-end">'+originLink(o)+'<span class="grow"></span><button class="btn white" data-pick="'+o.id+'"></button></div></article>'
+}
+function showCandidates(opts,score,keepEditors){
+ const gallery=browsing()
+ document.body.classList.toggle('shortlisting',gallery)
+ $('#cards').classList.toggle('catalog',gallery)
+ $('#cards').dataset.count=opts.length
+ if(!keepEditors)$('#cards').innerHTML=opts.map(o=>galleryCard(o,score)).join('')
+ if(!gallery){
+   $('#heading').textContent='어떤 안을 채택할까요?'
+   $('#subtitle').textContent='직접 사용해 보고 각 안의 의견을 남긴 뒤 하나를 선택하세요.'
+ }
+ $('#swap').hidden=gallery||steps.length===1
+ $('#swap').innerHTML=ic('left',16)+'후보 다시 고르기'
+ $('#reject').hidden=gallery||(opts.length===1&&opts[0].id===row().choice)
+ $('#prev').disabled=!state.pos&&gallery
+ $('#prev').innerHTML=ic('left',18)+(gallery?'이전':'후보 목록')
+ $('#skip').hidden=gallery&&steps.length===1
+ if(steps.length===1)$('#steps').innerHTML='<div class="process"><b class="'+(gallery?'on':'')+'">01　후보 탐색</b><span></span><b class="'+(gallery?'':'on')+'">02　직접 비교</b><span></span><button data-results>03　결과</button></div>'
+ if(steps.length===1)$('#steps [data-results]').onclick=summary
+ updateListing()
+ if(!keepEditors)example.afterRender?.($('#cards'),gallery)
+}
+function editCandidates(){
+ if(row().locked){notify('선택 고정을 해제하면 다시 고를 수 있어요.');return}
+ row().comparing=false
+ render()
+ window.scrollTo(0,0)
+}
+function pickForComparison(id){
+ const r=row()
+ if(r.locked){notify('이 항목은 고정되어 있습니다.');return}
+ if(!browsing()){choose(id);return}
+ if(shortlist().includes(id)){
+   r.shortlist=shortlist().filter(x=>x!==id)
+   if(id===r.choice)r.choice=null
+ }else{
+   if(shortlist().length===3){notify('이미 세 안을 담았습니다. 하나를 빼고 추가하세요.');return}
+   r.shortlist=[...shortlist(),id]
+ }
+ markChanged();updateListing();save()
+}
+$('#cards').addEventListener('input',e=>{
+ const id=e.target.dataset.reason
+ if(!id)return
+ ;(row().reasons??={})[id]=e.target.value
+ markChanged();save()
+})
+
+function showSources(){
+ const labels={component:'원본 부품 사용',adapted:'동작 응용',rule:'가이드라인'}
+ const items=designSources.mode==='original'?'<p>'+esc(designSources.reason)+'</p>':
+ designSources.sources.map(s=>'<section class="storage-box"><h3><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.name)+' ↗</a></h3><p>'+esc(labels[s.kind])+' · '+esc(s.via.join(' / '))+'</p><p>'+esc(s.observed)+'</p><p>'+esc(s.usage)+'</p></section>').join('')
+ modal('출처와 적용 근거',items+'<div class="dialog-bottom"><button class="btn black" data-close>닫기</button></div>','review')
+}
 
 // Each background is rendered locally, once per palette. No image or font downloads.
 const artCache=new Map()
@@ -581,12 +943,17 @@ const {key,project,steps}=example
 const findOption=(step,id)=>step.options.find(o=>o.id===id)
 const choicesFor=(idx,option)=>steps.map((s,i)=>i===idx?option:findOption(s,current().rows[i].choice)||null)
 if(!key||!project||!example.id||!steps.length||new Set(steps.map(s=>s.id)).size!==steps.length||
-   steps.some(s=>![3,6].includes(s.options.length))||
+   steps.some(s=>![3,6,10].includes(s.options.length))||
    new Set(steps.flatMap(s=>s.options.map(o=>o.id))).size!==steps.flatMap(s=>s.options).length){
- throw new Error('프로젝트 이름, 저장 키, 항목별 3개 또는 6개 후보와 고유한 식별자를 확인하세요.')
+ throw new Error('프로젝트 이름, 저장 키, 항목별 3개, 6개 또는 10개 후보와 고유한 식별자를 확인하세요.')
 }
-document.title=project+' · Forma 디자인 스튜디오'
-$('.project').textContent=project
+document.title=project+' · Design Press'
+if(isGallery(steps[0]))$('.brand').textContent='Design Press'
+if(designSources.mode==='reference'&&steps.some(s=>s.options.some(o=>
+  !/^https:\/\//.test(o.source||'')&&!designSources.sources.some(ref=>ref.name===o.sourceName)))){
+ throw Error('각 후보에 출처 주소나 참조한 원본 이름을 지정하세요.')
+}
+$('.project').textContent=project+(designSources.mode==='legacy'?' · 이전 예제':'')
 function startReview(){
  return {id:crypto.randomUUID(),use:true,approved:false,rows:steps.map(()=>({choice:null,comment:'',locked:false,skipped:false,group:0,declined:[]})),requests:[],order:null}
 }
@@ -596,26 +963,26 @@ const pop=$('#pop'),current=()=>state.round,row=()=>current().rows[state.pos],st
 function notify(msg){clearTimeout(noticeTimer);$('#toast').textContent=msg;$('#toast').hidden=false;noticeTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 function save(){
  if(!failure)try{localStorage.setItem(key,JSON.stringify(state));saved=true}catch(e){saved=false}
- $('#saveStatus').innerHTML=saved?ic('cloud',17)+'자동 저장됨':'저장 실패 · 기록 백업 필요'
+ $('#saveStatus').innerHTML=saved?ic('cloud',17)+'브라우저에 저장됨':'저장 실패 · 기록 백업 필요'
  $('#saveStatus').classList.toggle('failed',!saved)
  if(!saved)notify('브라우저에 저장하지 못했습니다. 취향 기록에서 백업해 주세요.')
 }
 function validRound(round){
  return round&&typeof round.id==='string'&&typeof round.approved==='boolean'&&typeof round.use==='boolean'&&Array.isArray(round.rows)&&round.rows.length===steps.length&&
- round.rows.every((r,i)=>r&&(r.choice===null||!!findOption(steps[i],r.choice))&&typeof r.locked==='boolean'&&typeof r.skipped==='boolean'&&typeof r.comment==='string'&&(r.rate===undefined||typeof r.rate==='boolean')&&Number.isInteger(r.group)&&r.group>=0&&r.group<steps[i].options.length/3&&Array.isArray(r.declined)&&r.declined.every(id=>!!findOption(steps[i],id)))&&
+ round.rows.every((r,i)=>r&&validShortlist(r,steps[i])&&(r.choice===null||!!findOption(steps[i],r.choice))&&typeof r.locked==='boolean'&&typeof r.skipped==='boolean'&&typeof r.comment==='string'&&(r.rate===undefined||typeof r.rate==='boolean')&&Number.isInteger(r.group)&&r.group>=0&&r.group<steps[i].options.length/3&&Array.isArray(r.declined)&&r.declined.every(id=>!!findOption(steps[i],id)))&&
  Array.isArray(round.requests)&&round.requests.every(q=>q&&steps.some(s=>s.id===q.step)&&typeof q.reason==='string'&&Array.isArray(q.ids)&&q.ids.every(id=>!!findOption(steps.find(s=>s.id===q.step),id)))&&
  (!round.order||Array.isArray(round.order)&&round.order.length===steps.length&&round.order.every((order,i)=>Array.isArray(order)&&order.length===steps[i].options.length&&new Set(order).size===order.length&&order.every(id=>!!findOption(steps[i],id))))
 }
-function validStore(data){return data&&Number.isInteger(data.pos)&&data.pos>=0&&data.pos<steps.length&&validRound(data.round)&&Array.isArray(data.history)&&new Set(data.history.map(r=>r.id)).size===data.history.length&&data.history.every(r=>validRound(r)&&r.approved&&typeof r.date==='string')}
+function validStore(data){
+ if(data?.importedVotes!==undefined){
+   const imported=tasteStore.merge(data.importedVotes)
+   if(imported.some(r=>r.projectId!==example.id))return false
+   data.importedVotes=imported
+ }
+ return data&&Number.isInteger(data.pos)&&data.pos>=0&&data.pos<steps.length&&validRound(data.round)&&Array.isArray(data.history)&&new Set(data.history.map(r=>r.id)).size===data.history.length&&data.history.every(r=>validRound(r)&&r.approved&&typeof r.date==='string')}
 function markChanged(){current().approved=false;undo=null}
 function profile(){
- const logs=state.history.filter(r=>r.use)
- const tally=steps.flatMap((s,i)=>s.options.map(o=>{
-  const yes=logs.filter(r=>r.rows[i].rate!==false&&r.rows[i].choice===o.id).length
-  const no=logs.filter(r=>r.rows[i].declined.includes(o.id)&&r.rows[i].choice!==o.id).length
-  return {step:s.id,id:o.id,trait:o.trait,selected:yes,rejected:no,score:yes-no}
- })).filter(x=>x.selected+x.rejected)
- return {sessions:logs.length,tally,suggestions:tally.filter(x=>x.score>=2).map(x=>x.trait),avoid:tally.filter(x=>x.score<=-2).map(x=>x.trait)}
+ return tasteStore.tally(allVotes(),steps,example.id)
 }
 function initOrder(){
  if(current().order)return
@@ -623,12 +990,17 @@ function initOrder(){
  current().order=steps.map(s=>s.options.map(o=>o.id).sort((a,b)=>(ranks.get(b)||0)-(ranks.get(a)||0)))
 }
 function visible(){
+ if(isGallery(step())){
+   const ids=browsing()?current().order[state.pos]:shortlist()
+   return ids.map(id=>findOption(step(),id))
+ }
  const start=row().group*3
  return current().order[state.pos].slice(start,start+3).map(id=>findOption(step(),id))
 }
 function report(round=current()){
- return {schemaVersion:1,project,projectId:example.id,status:round.approved?'approved':'draft',reviewId:round.id,decisions:round.rows.map((r,i)=>({
+ return {schemaVersion:1,project,projectId:example.id,designSources,status:round.approved?'approved':'draft',reviewId:round.id,decisions:round.rows.map((r,i)=>({
    id:steps[i].id,label:steps[i].label,choice:findOption(steps[i],r.choice)||null,comment:r.comment,skipped:r.skipped,locked:r.locked,includeChoiceInProfile:r.rate!==false,
+   ...(isGallery(steps[i])?{shortlist:(r.shortlist||[]).map(id=>({id,reason:r.reasons?.[id]??''}))}:{}),
    rejected:r.declined.map(id=>findOption(steps[i],id).title)
  })),requests:round.requests,profile:round.use?profile():{},includeInProfile:round.use}
 }
@@ -636,7 +1008,7 @@ function resizeComment(){
  const box=$('#comment');box.style.height='auto';box.style.height=box.scrollHeight+'px'
  $('#count').textContent=box.value.length+' / 1200'
 }
-function render(){
+function render(keepEditors=false){
  initOrder()
  const pos=state.pos,s=step(),r=row(),opts=visible()
  $('#steps').innerHTML=steps.map((s,i)=>{
@@ -650,9 +1022,18 @@ function render(){
  $('#scoreLabel').hidden=!r.choice
  $('#scoreChoice').checked=r.rate!==false
  $('#swap').hidden=s.options.length<=3
+ $('#next').disabled=false
+ $('#skip').hidden=false
+ $('#reject').hidden=false
+ document.body.classList.toggle('gallery-step',isGallery(s))
+ if(!isGallery(s)){
+   document.body.classList.remove('shortlisting')
+   $('#cards').classList.remove('catalog')
+   $('#prev').innerHTML=ic('left')+'이전'
+ }
  const score=profile()
  const letter='ABCDEF'
- $('#cards').innerHTML=opts.map(o=>{
+ if(!isGallery(s))$('#cards').innerHTML=opts.map(o=>{
   const active=r.choice===o.id, settings=choicesFor(pos,o)
   const badge=r.declined.includes(o.id)?'거절함':score.tally.some(x=>x.id===o.id&&x.score>=2)?'자주 선택':''
   return '<article class="card '+(active?'selected':'')+'">'+example.render(settings,pos,false)+
@@ -673,17 +1054,23 @@ function render(){
  $('#prev').disabled=!pos
  $('#next').innerHTML=(pos===steps.length-1?'결과 확인':'다음 항목')+ic('right',20)
  $('#skip').disabled=r.locked
+ $('#proof')?.remove()
+ if(isGallery(s))showCandidates(opts,score,keepEditors)
+ if(designSources.mode==='reference'){
+   $('.tools').insertAdjacentHTML('afterbegin','<button class="btn white" id="proof">출처와 적용 근거 ↗</button>')
+   $('#proof').onclick=showSources
+ }
  const msg=[]
  if(r.locked)msg.push('선택이 고정됐습니다. 변경하려면 고정을 해제하세요.')
  if(r.choice&&!opts.some(o=>o.id===r.choice))msg.push('현재 선택 · '+findOption(s,r.choice).title)
- if(r.declined.length===s.options.length)msg.push('준비한 안을 모두 거절했어요. 건너뛴 뒤 결과 파일을 전달하면 새 안을 요청할 수 있어요.')
+ if(r.declined.length===s.options.length)msg.push('준비한 안을 모두 거절했어요. 결과 보기에서 파일을 저장해 새 안을 요청하세요.')
  else if(r.declined.length)msg.push(r.declined.length+'개 거절됨')
  if(undo)msg.push('<button class="text-btn" id="undo">'+ic('undo',16)+'거절 취소</button>')
  if(r.skipped)msg.push('건너뛴 항목')
  $('#remove').hidden=!r.choice||r.locked
  $('#info').innerHTML=msg.join(' ');$('#info').hidden=!msg.length
  if($('#undo'))$('#undo').onclick=()=>{state.round=undo;undo=null;render()}
- $('#remove').onclick=()=>{markChanged();r.choice=null;render()}
+ $('#remove').onclick=()=>{markChanged();r.choice=null;render(true)}
  save()
 }
 function go(index){
@@ -701,7 +1088,7 @@ function choose(id){
   r.declined=r.declined.filter(item=>item!==id)
   current().requests=current().requests.map(q=>({...q,ids:q.ids.filter(item=>item!==id)})).filter(q=>q.ids.length)
  }
- render()
+ render(isGallery(step())&&!browsing())
  const tile=$('.card.selected')
  if(tile)$('#cards').scrollLeft=tile.offsetLeft-$('#cards').offsetLeft-($('#cards').clientWidth-tile.clientWidth)/2
 }
@@ -719,23 +1106,31 @@ function preview(id,back=false){
  const title=opt?opt.title:'선택을 조합한 화면'
  const settings=choicesFor(opt?state.pos:-1,opt)
  modal(title,example.render(settings,opt?state.pos:-1,true)+
- '<div class="dialog-bottom"><span class="muted">'+esc(example.notice)+'</span>'+
+ '<div class="dialog-bottom">'+(opt?originLink(opt):'')+'<span class="muted">'+esc(example.notice)+'</span>'+
  (back?'<button class="btn white" id="back">결과로 돌아가기</button>':'<button class="btn primary" id="pick" '+(row().locked&&id!==row().choice?'disabled':'')+'>이 시안 선택 '+ic('check')+'</button>')+'</div>','wide')
  $('.dialog-head .grow').insertAdjacentHTML('afterend','<button class="iconbtn on" id="desktop" title="넓은 화면" aria-label="넓은 화면">'+ic('monitor')+'</button><button id="phone" class="iconbtn" title="좁은 화면" aria-label="좁은 화면">'+ic('phone')+'</button>')
- const compact=value=>{$('.live').classList.toggle('compact',value);$('#phone').classList.toggle('on',value);$('#desktop').classList.toggle('on',!value)}
+ const compact=value=>{pop.querySelector('.live').classList.toggle('compact',value);$('#phone').classList.toggle('on',value);$('#desktop').classList.toggle('on',!value)}
  $('#phone').onclick=()=>compact(true);$('#desktop').onclick=()=>compact(false)
  if(back)$('#back').onclick=summary
- else $('#pick').onclick=()=>{pop.close();choose(id)}
+ else {
+   if(browsing()){
+     $('#pick').textContent=shortlist().includes(id)?'비교에서 빼기':'비교에 담기'
+     $('#pick').disabled=shortlist().length===3&&!shortlist().includes(id)
+   }
+   $('#pick').onclick=()=>{pop.close();pickForComparison(id)}
+ }
  cleanup=example.connect?.(pop.querySelector('.live'))
 }
 function reject(){
  const r=row(),batch=visible().filter(o=>o.id!==r.choice)
+ if(!batch.length){notify('선택을 해제한 후 거절할 수 있습니다.');return}
  const remaining=step().options.filter(o=>o.id!==r.choice&&!batch.includes(o)&&!r.declined.includes(o.id))
  const last=!remaining.length
+ const gallery=isGallery(step())
  const tags=['너무 복잡해요','너무 단순해요','색감이 아쉬워요','구분이 어려워요']
  modal('어떤 점이 아쉬웠나요?','<p>'+batch.map(o=>o.title).join(' · ')+' 시안을 거절합니다. 기존 선택과 의견은 유지돼요. '+
- (last?'준비한 대안을 모두 살펴봤습니다. 다음 시안 요청으로 기록할게요.':'확인하면 미리 준비한 다른 세 안이 열립니다.')+'</p>'+
- '<div class="reasons">'+tags.map(t=>'<button aria-pressed="false">'+t+'</button>').join('')+'</div><label for="reason">다음 시안에 바라는 점 <span class="muted">(선택)</span></label><textarea rows="3" id="reason" maxlength="900" placeholder="예를 들면, 배경은 가볍게 하고 본문을 키워 주세요."></textarea><p class="muted">입력한 이유는 다음 수정용으로 저장됩니다. 이 화면에서 새 디자인을 자동 생성하지는 않아요.</p><div class="dialog-bottom"><button class="btn white" data-close>취소</button><button class="btn primary" id="rejectConfirm">'+(last?'수정 요청 기록':'거절하고 다른 3안 보기')+'</button></div>')
+ (last?'준비한 대안을 모두 살펴봤습니다. 다음 시안 요청으로 기록할게요.':gallery?'거절한 안을 표시하고 나머지 후보를 다시 보여 드려요.':'확인하면 미리 준비한 다른 세 안이 열립니다.')+'</p>'+
+ '<div class="reasons">'+tags.map(t=>'<button aria-pressed="false">'+t+'</button>').join('')+'</div><label for="reason">다음 시안에 바라는 점 <span class="muted">(선택)</span></label><textarea rows="3" id="reason" maxlength="900" placeholder="예를 들면, 배경은 가볍게 하고 본문을 키워 주세요."></textarea><p class="muted">입력한 이유는 다음 수정용으로 저장됩니다. 이 화면에서 새 디자인을 자동 생성하지는 않아요.</p><div class="dialog-bottom"><button class="btn white" data-close>취소</button><button class="btn primary" id="rejectConfirm">'+(last?'수정 요청 기록':gallery?'거절하고 목록 보기':'거절하고 다른 3안 보기')+'</button></div>')
  $('.reasons').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))}
  $('#rejectConfirm').onclick=()=>{
    const reason=[...Array.from(pop.querySelectorAll('[aria-pressed=true]'),b=>b.textContent),$('#reason').value.trim()].filter(Boolean).join(' · ')
@@ -744,7 +1139,10 @@ function reject(){
    r.declined=[...new Set([...r.declined,...ids])]
    current().requests=current().requests.filter(q=>q.step!==step().id||!q.ids.some(id=>ids.includes(id)))
    current().requests.push({step:step().id,reason,ids})
-   if(!last)r.group=1-r.group
+   if(gallery){
+     r.shortlist=shortlist().filter(id=>!ids.includes(id))
+     r.comparing=false
+   }else if(!last)r.group=1-r.group
    pop.close();render();$('#cards').scrollLeft=0
    if(last)notify('새 시안 요청을 기록했어요. 결과 보기에서 저장할 수 있습니다.')
  }
@@ -758,7 +1156,7 @@ function summary(){
  const refused=stepId=>data.requests.filter(q=>q.step===stepId).map(q=>'<p>거절 · '+q.ids.map(id=>findOption(steps.find(s=>s.id===q.step),id).title).join(', ')+(q.reason?' — '+esc(q.reason):'')+'</p>').join('')
  modal(approved?'확정한 디자인':'선택 결과 · '+picked+' / '+steps.length,
  '<p>선택한 항목만 확정됩니다. 미리보기의 미선택 항목은 임시 기본값입니다. 의견은 다음 수정 지침에 포함됩니다.</p>'+
- data.decisions.map((d,i)=>'<div class="record"><b>'+d.label+'</b><div>'+(d.choice?d.choice.title+(d.includeChoiceInProfile?'':' · 취향 제외')+(d.locked?' '+ic('lock',14):''):(d.skipped?'건너뜀':'미선택'))+(d.comment?'<p>'+esc(d.comment)+'</p>':'')+refused(d.id)+'</div><button class="text-btn" data-edit="'+i+'">수정</button></div>').join('')+
+ data.decisions.map((d,i)=>'<div class="record"><b>'+d.label+'</b><div>'+(d.choice?d.choice.title+(d.includeChoiceInProfile?'':' · 취향 제외')+(d.locked?' '+ic('lock',14):''):(d.skipped?'건너뜀':'미선택'))+(d.shortlist||[]).filter(x=>x.reason).map(x=>'<p>'+esc(findOption(steps[i],x.id).title)+' · '+esc(x.reason)+'</p>').join('')+(d.comment?'<p>'+esc(d.comment)+'</p>':'')+refused(d.id)+'</div><button class="text-btn" data-edit="'+i+'">수정</button></div>').join('')+
  '<label><input type="checkbox" id="learn" '+(current().use?'checked':'')+'>개인 취향 추천에 반영</label>'+
  '<p>항목별로 취향 반영을 켠 선택은 +1, 직접 거절한 안은 −1로 집계합니다. 점수가 2점 이상이거나 −2점 이하가 되면 다음 비교 순서에 반영해요. 선택하지 않은 안과 자유 의견은 집계하지 않습니다.</p>'+
  '<div class="dialog-bottom"><button class="btn white" id="combined">'+ic('expand',16)+'조합 미리보기</button>'+
@@ -795,7 +1193,15 @@ function draftFromReport(data){
    const picked=findOption(s,item.choice?.id)
    if(item.choice!==null&&(!picked||picked.title!==item.choice.title||item.skipped))throw Error('choice')
    const target=draft.rows[i]
-   target.choice=picked?.id??null
+   if(isGallery(s)){
+    const list=item.shortlist??[]
+    target.shortlist=list.map(x=>x.id)
+    target.reasons=Object.fromEntries(list.map(x=>[x.id,x.reason??'']))
+    if(picked&&!target.shortlist.includes(picked.id))target.shortlist.push(picked.id)
+    target.comparing=!!target.shortlist.length
+    if(!validShortlist(target,s))throw Error('shortlist')
+  }
+  target.choice=picked?.id??null
    target.comment=item.comment
    target.locked=!!picked&&item.locked
    target.skipped=item.skipped
@@ -811,12 +1217,12 @@ function draftFromReport(data){
  return draft
 }
 function historyPanel(){
- const result=profile(),draft=!current().approved&&current().rows.some(r=>r.choice||r.comment||r.declined.length||r.skipped)
+ const result=profile(),draft=!current().approved&&current().rows.some(r=>r.choice||r.comment||r.declined.length||r.skipped||r.shortlist?.length)
  const trend=result.tally.sort((a,b)=>Math.abs(b.score)-Math.abs(a.score)).map(x=>{
    const s=steps.find(s=>s.id===x.step)
    return '<div class="record"><b>'+s.label+'</b><div>'+findOption(s,x.id).title+' <span class="muted">선택 '+x.selected+' · 거절 '+x.rejected+'</span></div><span class="chip">'+(x.score>=2?'우선 추천':x.score<=-2?'후순위':'관찰 중')+'</span></div>'
  }).join('')
- modal('취향 기록','<p>이 브라우저에 저장된 확정 '+state.history.length+'건 중 '+result.sessions+'건을 추천에 사용합니다. 같은 비교를 다시 확정하면 한 번만 집계해요.</p>'+
+ modal('취향 기록','<p>이 브라우저에 저장된 확정 '+state.history.length+'건 · 다른 기기에서 가져온 점수를 합쳐 '+result.sessions+'건을 추천에 사용합니다. 같은 비교를 다시 확정하면 한 번만 집계해요.</p>'+
  (trend||'<div class="entry">아직 반영된 취향이 없어요.<small>결과 보기에서 선택을 확정하면 여기에 쌓입니다.</small></div>')+
  '<p style="margin-top:12px">선택과 명시적인 거절의 차이가 2회 이상 누적되면 다음 비교에서 해당 안을 먼저 또는 나중에 보여 줍니다. 프로젝트에만 남긴 기록은 추천에서 빠집니다.</p>'+
  state.history.slice().reverse().map(record=>'<details><summary>'+new Date(record.date).toLocaleString('ko-KR')+' · '+(record.use?'추천 반영':'이 프로젝트만')+'</summary><div class="entry">'+report(record).decisions.map(d=>'<div>'+d.label+' · '+(d.choice?.title||'미선택')+(d.comment?' — '+esc(d.comment):'')+'</div>').join('')+
@@ -836,18 +1242,19 @@ function historyPanel(){
      if(!confirm('현재 편집 중인 초안을 이 파일의 선택과 의견으로 바꿀까요? 이전 확정 기록은 유지되고 새 초안은 개인 집계에서 제외됩니다.'))return
      state.round=imported
      initOrder()
-     imported.rows.forEach((r,i)=>{r.group=Number(imported.order[i].indexOf(r.choice)>=3)})
+     imported.rows.forEach((r,i)=>{r.group=Number(!isGallery(steps[i])&&imported.order[i].indexOf(r.choice)>=3)})
      pop.close();go(0);notify('선택과 의견을 초안으로 가져왔습니다.')
      return
    }
    if(data?.format!=='forma-v1'||(data.projectId!==example.id&&!(example.legacyBackup&&data.projectId===undefined))||!validStore(data.state))throw Error('형식 오류')
    // RISK(data-loss): restoring replaces the local draft and preference history.
+   tasteStore.merge(data.state.importedVotes||[],tasteStore.records(data.state.history,steps,example.id))
    if(!confirm('현재 비교와 저장된 기록을 백업 내용으로 교체할까요?'))return
    state=data.state;failure='';undo=null;render();historyPanel()
   }catch{if($('#fileNote'))$('#fileNote').textContent='불러올 수 없습니다. 이 프로젝트의 결과나 백업 파일인지 확인해 주세요.'}
  }
  $('#reset').onclick=()=>{
-   if(!confirm('이 브라우저의 확정 기록과 현재 비교, 의견을 모두 지울까요?'))return
+   if(!confirm('이 브라우저에 저장한 비교와 점수를 모두 지울까요? 외부 폴더와 내려받은 파일은 남습니다.'))return
    localStorage.removeItem(key);state=emptyState();failure='';pop.close();go(0)
  }
 }
@@ -858,27 +1265,34 @@ $('#cards').onclick=e=>{
  const b=e.target.closest('button')
  if(b?.dataset.preview)preview(b.dataset.preview)
  if(b?.dataset.choice)choose(b.dataset.choice)
+ if(b?.dataset.pick)pickForComparison(b.dataset.pick)
 }
 $('#comment').oninput=e=>{markChanged();row().comment=e.target.value;resizeComment();save();if($('#undo'))$('#undo').remove()}
-$('#lock').onclick=()=>{markChanged();row().locked=!row().locked;render()}
-$('#swap').onclick=()=>{row().group=1-row().group;undo=null;render();$('#cards').scrollLeft=0}
+$('#lock').onclick=()=>{markChanged();row().locked=!row().locked;render(true)}
+$('#swap').onclick=()=>{if(isGallery(step()))return editCandidates();row().group=1-row().group;undo=null;render();$('#cards').scrollLeft=0}
 $('#long').onclick=()=>{example.toggle.run();render()}
-$('#scoreChoice').onchange=e=>{markChanged();row().rate=e.target.checked;render()}
+$('#scoreChoice').onchange=e=>{markChanged();row().rate=e.target.checked;render(true)}
 $('#reject').onclick=reject
-$('#prev').onclick=()=>go(state.pos-1)
-$('#next').onclick=()=>{if(!row().choice&&!row().skipped){notify('시안을 고르거나 건너뛰기를 눌러 주세요.');return}go(state.pos+1)}
+$('#prev').onclick=()=>isGallery(step())&&!browsing()?editCandidates():go(state.pos-1)
+$('#next').onclick=()=>{
+ if(browsing()){
+   if(!shortlist().length)return
+   row().comparing=true;render();window.scrollTo(0,0);return
+ }
+ if(!row().choice&&!row().skipped){notify('시안을 고르거나 건너뛰기를 눌러 주세요.');return}go(state.pos+1)}
 $('#skip').onclick=()=>{
  if(row().choice&&!confirm('이 항목의 선택을 해제하고 건너뛸까요? 의견은 유지됩니다.'))return
  markChanged();row().choice=null;row().skipped=true;save();go(state.pos+1)
 }
 $('#summary').onclick=summary
 $('#history').onclick=historyPanel
+$('#storage').onclick=openStorage
 window.addEventListener('storage',e=>{
  if(e.key===key&&e.newValue){failure='conflict';saved=false;save();notify('다른 탭에서 기록을 변경했습니다. 현재 기록을 백업하거나 새로고침하세요.')}
 })
 try{
  const raw=localStorage.getItem(key)
- if(raw){const parsed=JSON.parse(raw);if(!validStore(parsed))throw Error('형식 오류');state=parsed}
+ if(raw){const parsed=JSON.parse(raw);if(!validStore(parsed))throw Error('형식 오류');tasteStore.merge(parsed.importedVotes||[],tasteStore.records(parsed.history,steps,example.id));state=parsed}
 }catch(e){failure='storage';saved=false}
 render()
 </script>

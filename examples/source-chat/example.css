@@ -1,0 +1,56 @@
+/* Match the neutral surfaces, restrained color and dense header of coss Particles. */
+:root{--fg:#202020;--line:#e5e5e5;--dim:#696969;--purple:#202020;background:#fafafa;color:#202020}
+.wrap{width:min(1450px,93%)}
+.top{background:#fafafa}
+.brand{font-size:22px;letter-spacing:-1.3px}
+.brand svg{display:none}
+.project{color:#696969;font-size:15px}
+.bar{height:64px}
+.btn{min-height:36px;border-radius:9px;gap:6px}
+.btn.white,.tools .btn{border-color:#dedede;color:#2d2d2d}
+.btn.black,.btn.primary{background:#171717;box-shadow:0 1px 2px #0001}
+.btn.white:hover:not(:disabled),.btn.link:hover:not(:disabled){color:#1d1d1d;background:#f0f0f0;border-color:#d6d6d6}
+.btn.primary:hover:not(:disabled),.btn.black:hover{background:#343434}
+input[type=checkbox]{accent-color:#151515}
+#steps{width:100%;max-width:none;margin:28px auto;justify-content:start}
+.main-title{margin:24px 0}
+.main-title h1{font-size:clamp(30px,3vw,44px);font-weight:700;letter-spacing:-.052em}
+#subtitle{color:#555}
+.coss-stage{width:100%;background:#f6f6f6;border-radius:10px;margin:auto;overflow:hidden}
+.coss-stage.mini{height:151px}
+.coss-stage.mini iframe{pointer-events:none}
+.coss-stage.live{height:min(51vh,465px);min-height:320px}
+.coss-stage.compact{max-width:370px}
+.component-stage .coss-stage.live{height:320px}
+.coss-stage iframe{width:100%;height:100%;border:0;display:block}
+footer{position:sticky;bottom:0;z-index:3;background:#fafafaee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:14px 0;margin-top:18px}
+footer:before{content:'비교할 시안을 담아 주세요.';font-size:14px;color:#606060}
+footer:has(#next:not(:disabled)):before{content:'담은 후보는 언제든 바꿀 수 있어요.'}
+body:not(.shortlisting) footer:before{display:none}
+#steps + .main-title .tools:empty{display:none}
+.shortlisting #prev:disabled{display:none}
+#next{min-width:185px}
+#pop .dialog-bottom{gap:9px}
+.wide .dialog-bottom .muted{max-width:46%}
+.dialog-bottom .origin-link{font-size:13px}
+#info{color:#666}
+@media(min-width:1600px){#cards.catalog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1050px){#cards,#cards.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{gap:8px}.top .btn{padding:0 10px}}
+@media(max-width:760px){
+ #cards,#cards.catalog,#cards[data-count="2"]{grid-template-columns:1fr;overflow:visible;padding:0}
+ .wrap{width:91%}
+ .bar .project,.bar .barline{display:none}
+ .brand{font-size:19px}
+ .process{gap:9px;font-size:13px}
+ .process span{width:18px}
+ .main-title{margin:14px 0}
+ #steps{margin:24px 0}
+ footer:before{display:none}
+ .shortlisting footer .btn{width:100%}
+ #next{min-width:110px}
+ .wide .dialog-bottom .muted{max-width:none}
+ .card.candidate{padding:13px}
+ .candidate .explain{font-size:13px}
+ .component-stage .coss-stage.live{height:275px;min-height:275px}
+ .coss-stage.mini{height:138px}
+}

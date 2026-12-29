@@ -4,4 +4,4 @@ interface:
   default_prompt: "$design-implement 결과 파일에서 확정한 항목과 의견을 이 프로젝트에 반영하고 실제 화면에서 확인해 줘."
 
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

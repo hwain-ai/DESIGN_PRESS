@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>Forma 디자인 스튜디오</title>
 <style>/*STYLE*/</style>
 </head>
@@ -15,6 +15,7 @@
   <span class="barline"></span><span class="project"></span>
   <div class="grow"></div>
   <span id="saveStatus"></span>
+  <button id="storage" class="btn white" title="취향 동기화" aria-label="취향 동기화" data-ic="swap"><span>동기화</span></button>
   <button id="history" class="btn white" data-ic="heart">취향 기록</button>
   <button id="summary" class="btn black" data-ic="layers">결과 보기</button>
  </div>

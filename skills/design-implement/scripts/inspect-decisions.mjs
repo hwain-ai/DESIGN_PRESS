@@ -30,7 +30,9 @@ function inspect(data) {
       deferred.push({ id, label, reason });
       continue;
     }
+    const picked = Array.isArray(item.shortlist) ? item.shortlist.find(candidate=>candidate?.id===choice.id) : null;
     applicable.push({
+      ...(text(picked?.reason) ? { choiceReason:picked.reason } : {}),
       id, label, comment, locked,
       choice: {
         id: choice.id, title: choice.title, description: choice.description,

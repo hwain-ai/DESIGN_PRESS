@@ -34,3 +34,7 @@ forma-backup*.json
 *.db
 *.sqlite*
 /skills/design-studio/assets/*.local.html
+/Source-Chat-Studio.html
+design-press-taste/
+taste-*.json
+design-press-taste*.json
