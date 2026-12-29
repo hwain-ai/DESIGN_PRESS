@@ -7,6 +7,9 @@ if(!key||!project||!example.id||!steps.length||new Set(steps.map(s=>s.id)).size!
  throw new Error('프로젝트 이름, 저장 키, 항목별 3개, 6개 또는 10개 후보와 고유한 식별자를 확인하세요.')
 }
 document.title=project+' · Design Press'
+if(linked()&&steps.some(s=>s.options.length!==10||s.options.some((o,i)=>o.n!==i))){
+ throw Error('전체 시안 비교에서는 각 항목에 같은 순서의 시안 10개와 0~9 번호가 필요합니다.')
+}
 if(isGallery(steps[0]))$('.brand').textContent='Design Press'
 if(designSources.mode==='reference'&&steps.some(s=>s.options.some(o=>
   !/^https:\/\//.test(o.source||'')&&!designSources.sources.some(ref=>ref.name===o.sourceName)))){
@@ -27,7 +30,7 @@ function save(){
  if(!saved)notify('브라우저에 저장하지 못했습니다. 취향 기록에서 백업해 주세요.')
 }
 function validRound(round){
- return round&&typeof round.id==='string'&&typeof round.approved==='boolean'&&typeof round.use==='boolean'&&Array.isArray(round.rows)&&round.rows.length===steps.length&&
+ return round&&typeof round.id==='string'&&typeof round.approved==='boolean'&&typeof round.use==='boolean'&&Array.isArray(round.rows)&&round.rows.length===steps.length&&validLinked(round)&&
  round.rows.every((r,i)=>r&&validShortlist(r,steps[i])&&(r.choice===null||!!findOption(steps[i],r.choice))&&typeof r.locked==='boolean'&&typeof r.skipped==='boolean'&&typeof r.comment==='string'&&(r.rate===undefined||typeof r.rate==='boolean')&&Number.isInteger(r.group)&&r.group>=0&&r.group<steps[i].options.length/3&&Array.isArray(r.declined)&&r.declined.every(id=>!!findOption(steps[i],id)))&&
  Array.isArray(round.requests)&&round.requests.every(q=>q&&steps.some(s=>s.id===q.step)&&typeof q.reason==='string'&&Array.isArray(q.ids)&&q.ids.every(id=>!!findOption(steps.find(s=>s.id===q.step),id)))&&
  (!round.order||Array.isArray(round.order)&&round.order.length===steps.length&&round.order.every((order,i)=>Array.isArray(order)&&order.length===steps[i].options.length&&new Set(order).size===order.length&&order.every(id=>!!findOption(steps[i],id))))
@@ -120,13 +123,13 @@ function render(keepEditors=false){
    $('#proof').onclick=showSources
  }
  const msg=[]
- if(r.locked)msg.push('선택이 고정됐습니다. 변경하려면 고정을 해제하세요.')
+ if(r.locked&&!browsing())msg.push('선택이 고정됐습니다. 변경하려면 고정을 해제하세요.')
  if(r.choice&&!opts.some(o=>o.id===r.choice))msg.push('현재 선택 · '+findOption(s,r.choice).title)
  if(r.declined.length===s.options.length)msg.push('준비한 안을 모두 거절했어요. 결과 보기에서 파일을 저장해 새 안을 요청하세요.')
  else if(r.declined.length)msg.push(r.declined.length+'개 거절됨')
  if(undo)msg.push('<button class="text-btn" id="undo">'+ic('undo',16)+'거절 취소</button>')
  if(r.skipped)msg.push('건너뛴 항목')
- $('#remove').hidden=!r.choice||r.locked
+ $('#remove').hidden=!r.choice||r.locked||browsing()
  $('#info').innerHTML=msg.join(' ');$('#info').hidden=!msg.length
  if($('#undo'))$('#undo').onclick=()=>{state.round=undo;undo=null;render()}
  $('#remove').onclick=()=>{markChanged();r.choice=null;render(true)}
@@ -134,6 +137,7 @@ function render(keepEditors=false){
 }
 function go(index){
  if(index===steps.length){summary();return}
+ if(linked()&&!current().rows[0].comparing)index=0
  undo=null;state.pos=index;render()
  const selected=$('.card.selected')
  $('#cards').scrollLeft=selected?selected.offsetLeft-$('#cards').offsetLeft:0
@@ -184,11 +188,11 @@ function reject(){
  const r=row(),batch=visible().filter(o=>o.id!==r.choice)
  if(!batch.length){notify('선택을 해제한 후 거절할 수 있습니다.');return}
  const remaining=step().options.filter(o=>o.id!==r.choice&&!batch.includes(o)&&!r.declined.includes(o.id))
- const last=!remaining.length
+ const last=linked()||!remaining.length
  const gallery=isGallery(step())
  const tags=['너무 복잡해요','너무 단순해요','색감이 아쉬워요','구분이 어려워요']
  modal('어떤 점이 아쉬웠나요?','<p>'+batch.map(o=>o.title).join(' · ')+' 시안을 거절합니다. 기존 선택과 의견은 유지돼요. '+
- (last?'준비한 대안을 모두 살펴봤습니다. 다음 시안 요청으로 기록할게요.':gallery?'거절한 안을 표시하고 나머지 후보를 다시 보여 드려요.':'확인하면 미리 준비한 다른 세 안이 열립니다.')+'</p>'+
+ (linked()?'다른 항목의 후보 세 개는 그대로 두고 이번 항목의 수정 요청을 기록할게요. 세 안 변경에서 후보를 바꿀 수 있어요.':last?'준비한 대안을 모두 살펴봤습니다. 다음 시안 요청으로 기록할게요.':gallery?'거절한 안을 표시하고 나머지 후보를 다시 보여 드려요.':'확인하면 미리 준비한 다른 세 안이 열립니다.')+'</p>'+
  '<div class="reasons">'+tags.map(t=>'<button aria-pressed="false">'+t+'</button>').join('')+'</div><label for="reason">다음 시안에 바라는 점 <span class="muted">(선택)</span></label><textarea rows="3" id="reason" maxlength="900" placeholder="예를 들면, 배경은 가볍게 하고 본문을 키워 주세요."></textarea><p class="muted">입력한 이유는 다음 수정용으로 저장됩니다. 이 화면에서 새 디자인을 자동 생성하지는 않아요.</p><div class="dialog-bottom"><button class="btn white" data-close>취소</button><button class="btn primary" id="rejectConfirm">'+(last?'수정 요청 기록':gallery?'거절하고 목록 보기':'거절하고 다른 3안 보기')+'</button></div>')
  $('.reasons').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))}
  $('#rejectConfirm').onclick=()=>{
@@ -198,7 +202,9 @@ function reject(){
    r.declined=[...new Set([...r.declined,...ids])]
    current().requests=current().requests.filter(q=>q.step!==step().id||!q.ids.some(id=>ids.includes(id)))
    current().requests.push({step:step().id,reason,ids})
-   if(gallery){
+   if(linked()){
+     r.skipped=!r.choice
+   }else if(gallery){
      r.shortlist=shortlist().filter(id=>!ids.includes(id))
      r.comparing=false
    }else if(!last)r.group=1-r.group
@@ -210,6 +216,9 @@ function download(name,data){
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
  const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
+function rankingNote(){
+ return linked()?'점수가 +2 이상이거나 −2 이하가 되면 다음 비교에서 표시합니다. 전체 구성 점수는 첫 목록의 순서에 반영하고, 비교 중에는 담은 순서를 유지해요.':'선택과 명시적인 거절의 차이가 2회 이상 누적되면 다음 비교에서 해당 안을 먼저 또는 나중에 보여 줍니다.'
+}
 function summary(){
  const data=report(),picked=data.decisions.filter(d=>d.choice).length,approved=current().approved
  const refused=stepId=>data.requests.filter(q=>q.step===stepId).map(q=>'<p>거절 · '+q.ids.map(id=>findOption(steps.find(s=>s.id===q.step),id).title).join(', ')+(q.reason?' — '+esc(q.reason):'')+'</p>').join('')
@@ -217,7 +226,7 @@ function summary(){
  '<p>선택한 항목만 확정됩니다. 미리보기의 미선택 항목은 임시 기본값입니다. 의견은 다음 수정 지침에 포함됩니다.</p>'+
  data.decisions.map((d,i)=>'<div class="record"><b>'+d.label+'</b><div>'+(d.choice?d.choice.title+(d.includeChoiceInProfile?'':' · 취향 제외')+(d.locked?' '+ic('lock',14):''):(d.skipped?'건너뜀':'미선택'))+(d.shortlist||[]).filter(x=>x.reason).map(x=>'<p>'+esc(findOption(steps[i],x.id).title)+' · '+esc(x.reason)+'</p>').join('')+(d.comment?'<p>'+esc(d.comment)+'</p>':'')+refused(d.id)+'</div><button class="text-btn" data-edit="'+i+'">수정</button></div>').join('')+
  '<label><input type="checkbox" id="learn" '+(current().use?'checked':'')+'>개인 취향 추천에 반영</label>'+
- '<p>항목별로 취향 반영을 켠 선택은 +1, 직접 거절한 안은 −1로 집계합니다. 점수가 2점 이상이거나 −2점 이하가 되면 다음 비교 순서에 반영해요. 선택하지 않은 안과 자유 의견은 집계하지 않습니다.</p>'+
+ '<p>항목별로 취향 반영을 켠 선택은 +1, 직접 거절한 안은 −1로 집계합니다. '+rankingNote()+' 단순 미선택과 자유 의견은 점수를 바꾸지 않습니다.</p>'+
  '<div class="dialog-bottom"><button class="btn white" id="combined">'+ic('expand',16)+'조합 미리보기</button>'+
  '<button class="btn white" id="download">'+ic('download',16)+(approved?'결과 저장':'초안 저장')+'</button>'+
  (approved?'<button class="btn primary" id="again">새 비교 시작</button>':'<button class="btn primary" id="approve" '+(!picked&&!current().requests.length?'disabled':'')+'>선택 확정</button>')+
@@ -266,6 +275,8 @@ function draftFromReport(data){
    target.skipped=item.skipped
    target.rate=item.includeChoiceInProfile!==false
  }
+ if(linked()&&draft.rows[0].shortlist.length!==3)draft.rows.forEach(r=>r.comparing=false)
+ if(!validLinked(draft))throw Error('shortlist mismatch')
  for(const q of data.requests){
    const i=steps.findIndex(s=>s.id===q.step)
    if(i<0||typeof q.reason!=='string'||!Array.isArray(q.ids)||!q.ids.length||
@@ -283,7 +294,7 @@ function historyPanel(){
  }).join('')
  modal('취향 기록','<p>이 브라우저에 저장된 확정 '+state.history.length+'건 · 다른 기기에서 가져온 점수를 합쳐 '+result.sessions+'건을 추천에 사용합니다. 같은 비교를 다시 확정하면 한 번만 집계해요.</p>'+
  (trend||'<div class="entry">아직 반영된 취향이 없어요.<small>결과 보기에서 선택을 확정하면 여기에 쌓입니다.</small></div>')+
- '<p style="margin-top:12px">선택과 명시적인 거절의 차이가 2회 이상 누적되면 다음 비교에서 해당 안을 먼저 또는 나중에 보여 줍니다. 프로젝트에만 남긴 기록은 추천에서 빠집니다.</p>'+
+ '<p style="margin-top:12px">'+rankingNote()+' 프로젝트에만 남긴 기록은 추천에서 빠집니다.</p>'+
  state.history.slice().reverse().map(record=>'<details><summary>'+new Date(record.date).toLocaleString('ko-KR')+' · '+(record.use?'추천 반영':'이 프로젝트만')+'</summary><div class="entry">'+report(record).decisions.map(d=>'<div>'+d.label+' · '+(d.choice?.title||'미선택')+(d.comment?' — '+esc(d.comment):'')+'</div>').join('')+
  record.requests.map(q=>'<small>거절 · '+q.ids.map(id=>findOption(steps.find(s=>s.id===q.step),id).title).join(', ')+' '+esc(q.reason)+'</small>').join('')+
  '<button class="text-btn" data-entry="'+esc(record.id)+'">이 결과 저장</button></div></details>').join('')+
@@ -332,11 +343,15 @@ $('#swap').onclick=()=>{if(isGallery(step()))return editCandidates();row().group
 $('#long').onclick=()=>{example.toggle.run();render()}
 $('#scoreChoice').onchange=e=>{markChanged();row().rate=e.target.checked;render(true)}
 $('#reject').onclick=reject
-$('#prev').onclick=()=>isGallery(step())&&!browsing()?editCandidates():go(state.pos-1)
+$('#prev').onclick=()=>isGallery(step())&&!browsing()&&(!linked()||state.pos===0)?editCandidates():go(state.pos-1)
 $('#next').onclick=()=>{
  if(browsing()){
    if(!shortlist().length)return
-   row().comparing=true;render();window.scrollTo(0,0);return
+   if(linked()){
+     if(shortlist().length!==3)return
+     linkedSelection(selectedDesigns(),true)
+   }else row().comparing=true
+   render();window.scrollTo(0,0);return
  }
  if(!row().choice&&!row().skipped){notify('시안을 고르거나 건너뛰기를 눌러 주세요.');return}go(state.pos+1)}
 $('#skip').onclick=()=>{

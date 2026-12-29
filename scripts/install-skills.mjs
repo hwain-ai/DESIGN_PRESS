@@ -14,7 +14,7 @@ const manifest = {
   ],
   'design-studio': [
     'references/create.md', 'references/feedback.md', 'scripts/render.mjs',
-    'assets/AI-Chat-Studio.html', 'assets/Reading-List-Studio.html', 'assets/Source-Chat-Studio.html',
+    'assets/Chat-App-Studio.html', 'assets/AI-Chat-Studio.html', 'assets/Reading-List-Studio.html', 'assets/Source-Chat-Studio.html',
     ...['explore.js', 'icons.js', 'layout.html', 'studio.css', 'studio.js', 'sync.js', 'taste.js']
       .map(file => 'assets/shared/' + file),
   ],

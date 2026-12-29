@@ -17,7 +17,7 @@ function proof(folder,legacy){
   }
   for(const source of data.sources){
     if(!source.name?.trim() || !source.observed?.trim() || !source.usage?.trim() ||
-       !['component','adapted','rule'].includes(source.kind) || !/^https:\/\//.test(source.url) ||
+       !['component','adapted','rule','photo'].includes(source.kind) || !/^https:\/\//.test(source.url) ||
        !Array.isArray(source.via)||!source.via.length||!source.via.every(m=>['cli','mcp','skill','docs','source'].includes(m))){
       throw new Error('출처 이름, HTTPS 주소, 확인 방법, 관찰·적용 내용과 사용 유형을 확인하세요.')
     }
@@ -34,6 +34,16 @@ export function render(folder, destination, extraScripts = [], {legacy=false} = 
   if (references.pack==='coss-composer'){
     for (const [name,file] of [['componentJS','vendor.js'],['componentCSS','vendor.css']]) {
       dependencies.push('const '+name+'='+JSON.stringify(read(folder,'vendor-build/dist/'+file)).replaceAll('<','\\u003c')+';')
+    }
+  }
+  if (references.pack==='chat-apps'){
+    const photos={}
+    for(const name of ['woljeongri','seongsan','bijarim']){
+      photos[name]='data:image/jpeg;base64,'+readFileSync(join(folder,'media',name+'.jpg')).toString('base64')
+    }
+    dependencies.push('const photos='+JSON.stringify(photos)+';',read(folder,'vendor/feather.js'))
+    for(const [name,file] of [['chatBundle','vendor.js'],['chatSkin','vendor.css']]){
+      dependencies.push('const '+name+'='+JSON.stringify(read(folder,'chat-vendor/dist/'+file)).replaceAll('<','\\u003c')+';')
     }
   }
   const js = [

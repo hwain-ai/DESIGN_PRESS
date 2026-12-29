@@ -1,0 +1,31 @@
+@source "./.shared/registry/default/**/*.{ts,tsx}";
+@source "./entry.jsx";
+
+body { background:var(--popover);color:var(--foreground);font-family:Pretendard,"Malgun Gothic",Arial,sans-serif;letter-spacing:-.012em }
+#root,.conversation {width:100%;height:100dvh}
+.conversation {display:flex;flex-direction:column;min-height:0}
+.messages,.draft {width:100%;max-width:720px;margin-inline:auto}
+.messages {display:flex;flex-direction:column;gap:clamp(14px,3.7dvh,31px);padding-top:clamp(15px,5dvh,46px)}
+.messages [data-slot=chat-message-bubble] {overflow-wrap:anywhere;font-size:15px;line-height:1.6}
+.messages [data-slot=chat-message-bubble] p {font-size:inherit;line-height:inherit}
+.messages [data-slot=chat-message-header] {font-size:13px;font-weight:650;color:var(--foreground)}
+.itinerary {display:grid;gap:14px;padding:4px 2px;max-width:460px;word-break:keep-all}
+.itinerary strong {font-weight:650;display:block;margin-bottom:3px}
+.itinerary div p {color:color-mix(in srgb, var(--foreground) 80%,var(--popover))}
+.suggestions {display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:36px;margin-top:-4px}
+.draft {flex-shrink:0;width:calc(100% - 32px);padding-top:4px;padding-bottom:clamp(14px,4dvh,30px)}
+@media(max-width:460px){
+ .messages {gap:14px;padding-top:15px}
+ .messages [data-slot=chat-message-bubble] {font-size:14px}
+ .messages [data-slot=chat-message] [data-slot=chat-message-content]>div>div:first-child {max-width:95%}
+ .itinerary {gap:10px}
+ .suggestions {margin-inline-start:0;gap:6px}
+ .suggestions button {font-size:12px}
+}
+@media(max-height:440px){
+ .messages {gap:10px;padding-top:12px}
+ .suggestions {display:none}
+ .itinerary {gap:6px;padding-block:0}
+ .itinerary div p {display:none}
+ .draft {padding-bottom:8px}
+}

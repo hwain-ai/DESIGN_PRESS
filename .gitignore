@@ -38,3 +38,9 @@ forma-backup*.json
 design-press-taste/
 taste-*.json
 design-press-taste*.json
+/Chat-App-Studio.html
+!examples/chat-apps/media/woljeongri.jpg
+!examples/chat-apps/media/seongsan.jpg
+!examples/chat-apps/media/bijarim.jpg
+!docs/images/*.png
+!docs/images/*.jpg

@@ -49,3 +49,22 @@ test('coss offline pack keeps the ten official particle sources and notices',t=>
     assert.ok(html.includes('p-composer-'+n))
   }
 })
+
+test('complete chat example includes ten mapped sources, three credited photos and the coss chat bundle', t=>{
+  const folder=join(root,'examples/chat-apps')
+  const meta=JSON.parse(readFileSync(join(folder,'design-sources.json'),'utf8'))
+  assert.equal(meta.pack,'chat-apps')
+  for(const [index,record] of meta.sources.slice(0,10).entries()){
+    assert.ok(record.usage.startsWith(String(index+1).padStart(2,'0')))
+  }
+  assert.equal(meta.sources.filter(s=>s.kind==='photo'&&s.observed.includes('creativecommons.org')).length,3)
+  const target=join(temp(t),'complete.html')
+  render(folder,target,['screens.js'])
+  const html=readFileSync(target,'utf8')
+  assert.equal(html,readFileSync(join(root,'skills/design-studio/assets/Chat-App-Studio.html'),'utf8').replaceAll('\r\n','\n'))
+  assert.equal(html.match(/data:image\/jpeg;base64,/g)?.length,3)
+  assert.ok(html.includes('window.mountChat'))
+  assert.ok(html.includes('sandbox="allow-scripts allow-forms"'))
+  assert.ok(html.includes('form-action &apos;none&apos;'))
+  assert.ok(html.includes('ProjectManhattan'))
+})
