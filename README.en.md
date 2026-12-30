@@ -35,7 +35,7 @@ Side by side, the choice gets more specific. **“Keep the large balance from A 
 
 To get a [second round of three designs](docs/images/second-round.png), [download the full project](https://github.com/hwain-ai/DESIGN_PRESS/archive/refs/heads/main.zip), unzip it, and open the extracted folder in Codex or Claude Code. Attach `design-selection-r1.json` and send this request.
 
-> Use the three chat designs I picked and my notes to create three new combinations. Give me one HTML file where I can compare them and save my next selection.
+> Use my picks and notes to make a new HTML page where I can compare chat designs and save my next choice.
 
 Open the **new HTML file** your assistant returns. Pick a starting design with **Choose A** (A안 선택), B, or C. Expand **Customize, comment, and lock** (항목별로 바꾸기 · 의견과 고정) to mix individual parts. Click **Preview combination** (조합 미리보기), then save and attach `design-selection-r2.json` if you want another round.
 
@@ -49,32 +49,29 @@ After installation, start a chat in **your own project folder**. Your assistant 
 
 ## Use it in your project
 
-Replace the budgeting app and its goals with your own. The prompts below use Codex syntax. In Claude Code, replace the initial `$` with `/`.
+Start with the screen you want and what people should be able to do on it. The examples use Codex syntax. In Claude Code, replace the initial `$` with `/`.
 
 **Request the first round**
 
 ```text
 $design-studio
 Design the home screen for a mobile budgeting app.
-People should be able to see this month's remaining budget and recent purchases at a glance.
-Review relevant design references and official examples, then show ten complete designs in one view.
-Let me choose three, add notes, and save my selection to a file.
+I want to see this month's remaining budget and recent expenses at a glance.
 ```
 
 **Attach your selection and ask for revisions**
 
 ```text
 $design-studio
-Use my three picks and the notes in the attached file to create three new designs.
-Keep the remaining budget prominent and try different ways to show recent purchases.
+Keep the remaining budget prominent and group recent expenses by date.
 ```
 
 **Apply the design you chose**
 
 ```text
 $design-implement
-Apply option B from the last round to the budgeting app's home screen.
-Keep the existing flow for adding expenses and check that amounts are easy to read on small screens.
+Apply option B to the budgeting app's home screen.
+Keep the existing steps for adding expenses. Make amounts easy to read on small screens.
 ```
 
 ## The three skills
