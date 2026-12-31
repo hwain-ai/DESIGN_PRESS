@@ -4,10 +4,11 @@ import {fileURLToPath} from 'node:url'
 import {parseArgs} from 'node:util'
 import {readProject,readSources} from './project.mjs'
 import {readCriteria} from './criteria.mjs'
-import {createRounds} from './rounds.mjs'
+import {createRounds,readSelection} from './rounds.mjs'
+import {loadImages,imageBrief,bindImages} from './image-first.mjs'
 import {render} from './render.mjs'
 
-const usage='node next-round.mjs [--project 폴더] (--brief | --start 출력.html | 선택파일.json [제안3개.json 출력.html])'
+const usage='node next-round.mjs [--project 폴더] (--brief [선택파일.json] | --start 출력.html | 선택파일.json [제안3개.json 출력.html])'
 const read=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''))
 const configName='design-project.json'
 const print=value=>console.log(JSON.stringify(value,null,2))
@@ -19,11 +20,11 @@ export async function run(args,examples=new Map()){
   }})
   if(values.help){console.log(usage);return}
   const first=values.start!==undefined
-  const valid=values.brief?!first&&positionals.length===0:
+  const valid=values.brief?!first&&positionals.length<=1:
     first?values.start&&positionals.length===0:[1,3].includes(positionals.length)
   if(!valid||values.project==='')throw Error(usage)
   const [input,proposalPath,output]=positionals
-  const data=first||values.brief?null:read(input)
+  const data=input?read(input):null
   const local=values.project??(existsSync(configName)?'.':undefined)
   const preset=examples.get(data?.projectId)
   if(!local&&!preset)throw Error('프로젝트를 찾지 못했습니다. --project 로 검토한 프로젝트 폴더를 지정하세요.')
@@ -31,12 +32,32 @@ export async function run(args,examples=new Map()){
   const project=readProject(folder)
   const legacy=examples.get(project.id)?.legacy===true
   const order=project.axes.map(a=>a.id)
+  let shortlist,assembly,evaluation
+  if(project.images){
+    if(first)return write(values.start,{round:1})
+    if(!data)throw Error('이미지 5장을 먼저 보여 주고 사용자가 저장한 선택 파일을 --brief 뒤에 지정하세요.')
+    project.imageSet=loadImages(folder,project).imageSet
+    if(data.imageSet!==project.imageSet)throw Error('선택 파일과 원본 이미지 세트가 다릅니다. 처음 비교한 프로젝트와 원본 5장을 확인하세요.')
+    if(data.round!==1&&!order.length)throw Error('후속 비교에는 선택한 이미지로 정한 비교 항목이 필요합니다.')
+  }else{
+    if(data?.imageSet!==undefined)throw Error('이미지 비교를 시작한 프로젝트 폴더를 지정하세요.')
+    if(values.brief&&input)throw Error(usage)
+  }
   if(data?.format==='design-press-feedback-v1'){
     if(proposalPath)throw Error('거절한 후보를 그대로 조합할 수 없습니다. 취향 답변을 확인하고 새 시안을 설계하세요.')
     print(createRounds(project).readFeedback(data))
     return
   }
+  if(project.images){
+    shortlist=readSelection(data,project).shortlist
+    if(values.brief||(!order.length&&!proposalPath)){
+      print(imageBrief(project,project.imageSet,shortlist))
+      return
+    }
+    if(!order.length)throw Error('--brief 선택파일.json으로 원본을 확인하고 비교 항목을 정하세요.')
+  }
   const references=readSources(folder,legacy)
+  if(project.images)assembly=bindImages(project,project.imageSet,shortlist,references)
   if(values.brief){
     const sources=references.mode==='reference'?references.sources.filter(s=>s.kind!=='photo'):[]
     if(!sources.length)throw Error('평가 기준을 만들려면 동작이나 원칙을 조사한 자료가 필요합니다.')
@@ -44,7 +65,7 @@ export async function run(args,examples=new Map()){
       next:'프로젝트 목적과 관찰한 근거로 design-criteria.json을 작성하세요. references/criteria.md 참고.'})
     return
   }
-  const evaluation=readCriteria(folder,project,references)
+  evaluation=readCriteria(folder,project,references)
   const {prepare}=createRounds(project,evaluation?.mixer)
 
   function write(name,round){
@@ -53,13 +74,13 @@ export async function run(args,examples=new Map()){
     // Reports stay with the agent. Never put scoring rules or notes in the HTML.
     const report=evaluation?.report(first?project.catalog.map((_,n)=>order.map(()=>n)):round.variants.map(v=>v.mix))
     render(folder,target,project.scripts,{round,project,legacy})
-    if(report)print({round:round.round,output:target,order,evaluation:report})
+    if(report)print({round:round.round,output:target,order,evaluation:report,assembly:assembly?.(round.variants.map(v=>v.mix))})
     else console.log(round.round+'차 비교 화면 생성 · '+target)
   }
   if(first)return write(values.start,{round:1})
   if(!proposalPath){
     const info=prepare(data)
-    print({...info,order,evaluation:evaluation?.report(info.suggestions),
+    print({...info,order,evaluation:evaluation?.report(info.suggestions),assembly:assembly?.(info.suggestions),
       index:'시안 번호에서 1을 뺀 값입니다. 이 목록은 검토용이며 아직 어떤 시안도 만들지 않았습니다.'})
     return
   }

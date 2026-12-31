@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English**
 
-**Try ten designs for your app or website, pick three, and combine the parts you like.**
+**Describe a screen and pick three of five images. Your assistant turns what you like about them into three interactive designs.**
 
 DESIGN_PRESS is an open-source **UI design tool** for Codex and Claude Code. Before changing your product code, use your browser to compare menu placement, information layout, and what happens when you click a button.
 
@@ -20,42 +20,41 @@ Trying the designs side by side makes it easier to describe what you want.
 
 ## How it works
 
-1. **Describe the screen and its purpose.** Your coding assistant reviews relevant references and decides what to compare and how to evaluate it for your project.
-2. **Try ten designs.** Open the HTML file in your browser. Enlarge each design to try it out.
-3. **Pick three.** Note what to keep or change in each design and save your selection.
-4. **Attach the selection file to your chat.** DESIGN_PRESS now evaluates ways to combine parts of your three picks. Your assistant uses the results and your notes to create three distinct new designs.
-5. **Lock what you like.** Keep those parts in all three designs while you explore changes to the rest.
-6. **Choose what to implement.** Your product code stays untouched during comparison. When you ask, your assistant updates the screens you specify and verifies that they work.
+1. **Describe the screen and its purpose.** Your coding assistant uses its image generator to create five distinct full-screen concepts. If your assistant cannot generate images, you can supply five of your own.
+2. **Pick three images.** Open the comparison file, enlarge each image, and note what to keep or change. This first round is a visual comparison.
+3. **Attach the selection file to your chat.** Your assistant examines the three original images and your notes, then checks official components and examples for the behaviors each design needs.
+4. **Try three interactive designs.** DESIGN_PRESS calculates combinations from the three images you chose. Your assistant uses your feedback and the evaluation results to build three versions you can test in your browser.
+5. **Lock what you like.** Keep those parts across the next comparison and change the rest. Your product code changes only when you request implementation.
 
 ## Try the demo
 
-### Round 1 · Pick three of ten AI chat designs
+### Choose your three AI chat images
 
-[Download the AI chat demo](https://github.com/hwain-ai/DESIGN_PRESS/raw/refs/heads/main/skills/design-studio/assets/Chat-App-Studio.html) and double-click the HTML file. Click a design to enlarge it, try typing a message, and compare how each layout displays conversations and replies.
+Open this repository with your coding assistant and send the prompt below. The [sample folder](examples/image-chat) includes five generated images so you can try the first round without an image generator.
 
-![Ten AI chat designs including standard chat layouts, a document editor, and photo cards](docs/images/readme-all-ten.png)
+> Open a comparison of the five images in examples/image-chat.
 
-Click **Add** (+ 담기) on three designs, then click **Review and save** (선택 확인 및 저장). Add any notes and click **Save selection file** (선택 파일 저장) to download `design-selection-r1.json`. You only need a browser for this step.
+![Five travel chat concepts with photos, a conversation list, an itinerary editor, a first prompt and a map, next to a notes panel](docs/images/readme-image-first.png)
 
-### Round 2 · Compare three new designs based on your picks
+Click an image to enlarge it. Click **Select** (선택) on three images, add individual or general notes, and click **Save selection file** (선택 파일 저장). Attach `design-selection-r1.json` to your chat.
 
-[Download the full project](https://github.com/hwain-ai/DESIGN_PRESS/archive/refs/heads/main.zip), unzip it, and open the extracted folder in Codex or Claude Code. Attach `design-selection-r1.json` to your chat and send this request.
+> Use the parts I liked in these three images to build the next comparison.
 
-> Use my picks and notes to make a new HTML page where I can compare chat designs and save my next choice.
+If you choose **None of these** (모두 별로예요), answer the preference questions and attach `design-feedback-r1.json`. You can ask for five new images without picking three.
 
-Open the **new HTML file** your assistant returns. In the example below, A keeps the conversation list visible, B gives photos more space, and C lets you edit an itinerary alongside the chat.
+### Compare working designs
 
-![Three AI chat options with a conversation list, a photo layout, and a side-by-side itinerary editor](docs/images/readme-second-round.png)
+Open your assistant's new comparison file, try A, B, and C, and select one. Expand **Customize, comment, and lock** (항목별로 바꾸기 · 의견과 고정) to bring in parts of the others. Click **Preview combination** (조합 미리보기). To continue, attach `design-selection-r2.json` to the same chat.
 
-Click **Choose A** (A안 선택) and expand **Customize, comment, and lock** (항목별로 바꾸기 · 의견과 고정). Choose **C** in the **Message box** (입력창) row. Click **Preview combination** (조합 미리보기) to see A's menu with C's message box. For another round, click **Save selection file** (선택 파일 저장) and attach `design-selection-r2.json` to the same chat.
+The [earlier ten-design chat demo](사용법.md) and its selection files are still supported.
 
 ## Installation
 
-To use DESIGN_PRESS in your own projects, [download and unzip the project](https://github.com/hwain-ai/DESIGN_PRESS/archive/refs/heads/main.zip) if you haven't already. Follow the guide for your assistant.
+Open the folder containing `README.md`, `scripts`, and `skills` for this version of the repository. Follow the guide for your assistant.
 
 **[Install for Codex](docs/install.en.md#codex)** · **[Install for Claude Code](docs/install.en.md#claude-code)**
 
-After installation, start a chat in **your own project folder**. Keep the designs and settings your assistant creates so you can continue comparing them in later rounds.
+After installation, start a chat in **your own project folder**. Keep all five original images and the configuration files. The selection file identifies the images and contains your notes, but it does not include the images themselves.
 
 ## Use it in your project
 
@@ -86,7 +85,7 @@ Keep the existing steps for adding expenses. Make amounts easy to read on small 
 
 ## The three skills
 
-A skill gives your coding assistant instructions for a task. Start with `design-studio` to go from research to an interactive comparison in one request.
+A skill gives your coding assistant instructions for a task. Use `design-studio` to generate images, research components after your selection, and compare the resulting designs.
 
 | Task | Codex | Claude Code |
 |---|---|---|
@@ -96,7 +95,7 @@ A skill gives your coding assistant instructions for a task. Start with `design-
 
 ## How designs are evaluated
 
-Your assistant starts with the [built-in design references](skills/design-reference/references/design-references.md) and any links you provide. It checks the source code and behavior of official examples, then decides **which parts to compare and how many** based on what people need to do in your product. Here are some examples of how those checks vary.
+The five initial images are unscored. **After you choose three**, your assistant checks the [built-in design references](skills/design-reference/references/design-references.md) and any links you provide. It maps the features you want to keep to specific examples or guidelines, then decides which parts to compare for this product.
 
 | Project | What to compare | What to check on screen |
 |---|---|---|
@@ -116,9 +115,9 @@ DESIGN_PRESS scores combinations against those criteria and looks for meaningful
 | Start from a design | Choose A, B, or C. You can still pick individual parts from the other two. |
 | Keep a part | Check **Lock** (고정) to keep it in all three designs in later rounds. |
 | Request a new interaction | Leave a note such as “On phones, collapse the menu so replies have more room.” |
-| Reject the whole set | Click [**None of these work for me** (다 마음에 안듬)](docs/images/feedback.png). Describe what you want or choose **I'm not sure yet** (아직 잘 모르겠어요). Click **Save preferences and download** (취향 저장 및 파일 받기) and attach the file. You can start over without picking three. |
+| Reject the whole set | Choose **None of these** (모두 별로예요) in the image gallery or **Reject all** (다 마음에 안듬) in a later round. Click **Save preferences and download** (취향 저장 및 파일 받기) and attach the file. |
 
-### Use past choices for recommendations
+### Use past choices for recommendations in the earlier chat demo
 
 In the chat demo's first **Review and save** (선택 확인 및 저장) dialog, choose **Compare individual parts** (직접 항목별 비교). Check **Remember this choice** (취향에 반영) for each part you want to include. Click **View results** (결과 보기), check **Use for personal recommendations** (개인 취향 추천에 반영), then click **Confirm choices** (선택 확정).
 

@@ -24,7 +24,20 @@ export function readProject(folder){
   const scripts=data.scripts??[]
   if(!Array.isArray(scripts)||scripts.some(s=>typeof s!=='string'||!/^[-\w]+\.js$/.test(s)||s==='example.js')||
     new Set(scripts).size!==scripts.length)throw Error('scripts에는 로컬 보조 스크립트 파일명만 허용합니다.')
-  return {id:data.id,title:data.title,catalog:items('catalog',3),axes:items('axes',1),scripts}
+  if(data.imageFirst!==undefined&&typeof data.imageFirst!=='boolean')throw Error('imageFirst에는 true 또는 false만 사용하세요.')
+  const catalog=items('catalog',3)
+  const axes=data.imageFirst&&data.axes===undefined?[]:items('axes',1)
+  const project={id:data.id,title:data.title,catalog,axes,scripts}
+  if(data.imageFirst){
+    if(catalog.length!==5)throw Error('첫 비교에는 이미지 다섯 장이 필요합니다.')
+    if(data.brief!==undefined&&typeof data.brief!=='string')throw Error('brief에 요청 내용을 문자열로 적어 주세요.')
+    project.brief=data.brief??''
+    project.images=data.catalog.map(({image,alt,title})=>{
+      if(typeof image!=='string'||!/^[-\w]+\.(png|jpe?g|webp)$/i.test(image))throw Error('images 폴더의 PNG, JPEG, WebP 파일명만 사용하세요.')
+      return {file:image,alt:label(alt)?alt:title}
+    })
+  }
+  return project
 }
 
 export function readSources(folder,legacy=false){

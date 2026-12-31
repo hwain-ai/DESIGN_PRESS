@@ -1,6 +1,6 @@
 interface:
   display_name: "디자인 스튜디오"
-  short_description: "공식 예제를 대조하고 시안별 선택과 의견을 기록합니다"
-  default_prompt: "$design-studio 등록된 공식 자료에서 시안을 찾아 서로 다른 후보를 비교해 줘."
+  short_description: "이미지 5장 중 고른 3장과 공식 자료로 동작 시안을 만듭니다"
+  default_prompt: "$design-studio 이 프로젝트의 첫 화면을 비교해 줘."
 policy:
   allow_implicit_invocation: true

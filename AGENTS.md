@@ -2,7 +2,7 @@
 
 ## 디자인의 출발점
 
-사용자가 새 방향이나 직접 제작을 명시하면 그 요청을 우선한다. 그렇지 않으면 [등록된 참고 자료](skills/design-reference/references/design-references.md)와 사용자가 지정한 출처에서 시작한다. 기존 제품의 공통 부품과 제약을 먼저 확인한다.
+새 UI 시안 요청은 [이미지 5장 비교](skills/design-studio/references/image-first.md)부터 시작한다. 사용자가 기존 비교를 이어가거나 다른 방식을 명시하면 그 요청을 우선한다. 실제 동작을 만들 때는 [등록된 참고 자료](skills/design-reference/references/design-references.md), 사용자가 지정한 출처와 기존 제품의 공통 부품을 확인한다.
 
 - [조사](skills/design-reference/SKILL.md), [시안 제작](skills/design-studio/SKILL.md), [제품 적용](skills/design-implement/SKILL.md) 중 사용자가 요청한 범위만 진행한다. 공식 스킬과 [CLI·MCP 조회 절차](skills/design-reference/references/coss-prompt-kit.md)로 정확한 예제와 설정을 찾는다.
 - 시안과 제품에는 호환되는 공식 실행 예제와 부품을 먼저 직접 렌더링한다. CLI·MCP 조회만으로 적용했다고 표시하지 않는다. 실제 사용한 코드 경로와 같은 문구·폭에서 확인한 기본 → 변화 → 복귀 상태를 남긴다.
@@ -11,10 +11,10 @@
 
 ## 개발과 데이터
 
-- 전체 앱 비교는 [채팅 예제](examples/chat-apps)처럼 첫 화면에 앱 전체 시안 10개를 한꺼번에 보여 준다. 후보마다 다양한 출처와 예제를 활용한다. 출처와 검증 기록은 내부 근거로 보관하고 결과나 별도 설명에서 확인하게 한다.
+- 새 프로젝트에서는 요청한 전체 화면을 이미지 생성 도구로 5장 제작하고 한꺼번에 보여 준다. 사용자가 고른 원본 3장을 열고 메모와 대조한 후에만 비교 항목, 레퍼런스 연결과 동작 시안 3개를 만든다. [기존 채팅 예제](examples/chat-apps)의 10개는 해당 예제 전용이다.
 - 사용자가 고른 세 안의 요소를 조합하거나 의견을 반영한 새 시안을 만들어 2차로 비교한다. 고정은 유지하고 거절한 요소는 제외한다. 채팅 예제의 여섯 항목은 같은 세 앱을 기준으로 한다. `examples/source-chat`은 입력창만 비교할 때 쓴다.
 - 새 제품에는 비교 절차만 재사용한다. 사용자가 예제를 지정하지 않았다면 제품별 요구사항과 조사한 원본에서 화면·항목을 새로 정한다. 회차별 비교를 만들 때는 제품 폴더의 `design-project.json`에서 후보와 항목을 정의하고 `next-round.mjs --project`로 해당 폴더를 지정한다. 연결 방식은 [제작 안내](skills/design-studio/references/create.md)를 따른다.
-- 조사한 자료가 있는 제품은 에이전트가 [평가 기준 작성 방법](skills/design-studio/references/criteria.md)에 따라 첫 시안 전에 해당 프로젝트의 `design-criteria.json`을 작성한다. 기준마다 출처와 관찰 근거를 연결한다. 점수는 검토를 돕는 정보이며, 사용자 선택과 고정을 우선한다. 실제 동작은 별도로 확인한다.
+- 사용자 선택 후 조합을 계산하기 전에 에이전트가 [평가 기준 작성 방법](skills/design-studio/references/criteria.md)에 따라 해당 프로젝트의 `design-criteria.json`을 작성한다. 기준마다 출처와 관찰 근거를 연결한다. 점수는 검토를 돕는 정보이며, 사용자 선택과 고정을 우선한다. 실제 동작은 별도로 확인한다.
 - 시작 위치는 [README](README.md)다. 예시 코드는 `examples/`, 공통 동작은 `skills/design-studio/assets/shared/`에서 바꾸고 `node build.mjs`로 실행 파일을 다시 만든다. 사용자가 선택하기 전 임의로 결과를 승인하지 않는다.
 - 브라우저 저장이 기본이다. 외부 폴더와 GitHub 백업은 사용자가 선택했을 때만 이용한다. 개인 데이터, 인증 정보, 실제 프로젝트 내용, 브라우저 백업과 추적 파일을 공개 저장소에 추가하지 않는다.
 - 외부 코드의 라이선스와 고지를 보존한다. 네트워크 없이 실행되는 테스트에는 가상 데이터만 사용한다.

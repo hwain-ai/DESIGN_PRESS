@@ -1,20 +1,35 @@
 import {readProject,readSources} from './project.mjs'
 import {readCriteria} from './criteria.mjs'
+import {loadImages} from './image-first.mjs'
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const shared = fileURLToPath(new URL('../assets/shared/', import.meta.url))
 const read = (folder, name) => readFileSync(join(folder, name), 'utf8').replaceAll('\r\n','\n')
+const json=value=>JSON.stringify(value).replaceAll('<','\\u003c')
+
+function renderImages(folder,destination,project){
+  const {id,title,catalog}=project
+  const {imageSet,previews}=loadImages(folder,project,true)
+  const js=[
+    'const roundProject='+json({id,title,catalog,imageSet})+';',
+    'const previews='+json(previews)+';',
+    ...['icons.js','feedback.js','image-review.js'].map(name=>read(shared,name))
+  ].join('\n')
+  writeHTML(destination,js,['studio.css','feedback.css','image-review.css'].map(name=>read(shared,name)))
+}
 
 // Only use reviewed local project code. The generated page executes these scripts.
 export function render(folder, destination, extraScripts = [], {legacy=false,round=null,project=null} = {}) {
   if (!destination.endsWith('.html') || extraScripts.some(name => !/^[\w-]+\.js$/.test(name))) {
     throw new Error('출력 HTML 경로와 프로젝트 안의 추가 스크립트 파일명을 확인하세요.')
   }
-  const references=readSources(folder,legacy)
-  if(!round&&existsSync(join(folder,'design-project.json'))){
-    project??=readProject(folder)
+  if(!round&&existsSync(join(folder,'design-project.json')))project??=readProject(folder)
+  if(project?.images&&(!round||round.round===1))return renderImages(folder,destination,project)
+  const sources=readSources(folder,legacy)
+  const references=project?.images?{mode:sources.mode,sources:sources.sources}:sources
+  if(!round&&project){
     const criteria=readCriteria(folder,project,references)
     // Project-driven screens use roundProject and the file-handoff UI, even via render.mjs.
     // The bundled packs keep their independent comparison entry points.
@@ -24,11 +39,11 @@ export function render(folder, destination, extraScripts = [], {legacy=false,rou
     }
   }
   const dependencies=[]
-  const json=value=>JSON.stringify(value).replaceAll('<','\\u003c')
   const withFeedback=!!round||references.pack==='chat-apps'
   if(withFeedback){
     project??=readProject(folder)
-    dependencies.push('const roundProject='+json(project)+';',read(shared,'feedback.js'))
+    const {id,title,catalog,axes,imageSet}=project
+    dependencies.push('const roundProject='+json(project.images?{id,title,catalog,axes,imageSet}:project)+';',read(shared,'feedback.js'))
   }
   if (references.pack==='coss-composer'){
     for (const [name,file] of [['componentJS','vendor.js'],['componentCSS','vendor.css']]) {
@@ -54,6 +69,10 @@ export function render(folder, destination, extraScripts = [], {legacy=false,rou
   const css=[read(shared,'studio.css'),read(folder,'example.css')]
   if(withFeedback)css.push(read(shared,'feedback.css'))
   if(round)css.push(read(shared,'review.css'))
+  writeHTML(destination,js,css)
+}
+
+function writeHTML(destination,js,css){
   if (/<\/script\b/i.test(js) || /<\/style\b/i.test(css.join('\n'))) throw new Error('닫는 태그를 소스 코드에서 이스케이프하세요.')
   const html = read(shared, 'layout.html')
     .replace('/*STYLE*/', () => css.join('\n'))

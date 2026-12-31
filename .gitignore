@@ -42,6 +42,11 @@ design-press-taste*.json
 !examples/chat-apps/media/woljeongri.jpg
 !examples/chat-apps/media/seongsan.jpg
 !examples/chat-apps/media/bijarim.jpg
+!examples/image-chat/images/gallery.png
+!examples/image-chat/images/inbox.png
+!examples/image-chat/images/canvas.png
+!examples/image-chat/images/focus.png
+!examples/image-chat/images/map.png
 !docs/images/*.png
 !docs/images/*.jpg
 design-selection*.json

@@ -8,7 +8,7 @@ The interface and skill instructions are in Korean. This guide translates the in
 
 ## Before you start
 
-1. [Download the DESIGN_PRESS ZIP](https://github.com/hwain-ai/DESIGN_PRESS/archive/refs/heads/main.zip) and extract it. If you already have the project, use that copy.
+1. Use your local copy of this version, or select the corresponding branch on GitHub, choose **Code → Download ZIP** and extract it.
 2. Open the folder that contains `README.md`, `scripts`, and `skills` side by side. On Windows, type `powershell` in the File Explorer address bar and press Enter. On macOS or Linux, open a terminal in that folder.
 3. Check your Node.js version. The installer uses Node.js to copy the skills.
 
@@ -67,7 +67,7 @@ The installer copies the three skills to the destination you specify. Your proje
 
 If you want your assistant to follow this workflow by default, add the following text to your project's instructions. For Codex, use the project's `AGENTS.md`. The installer leaves that file alone.
 
-> When designing an app or website, start with the official examples and components in the DESIGN_PRESS references and the links I provide. Use design-studio to compare options and design-implement to apply the design I choose.
+> Use design-studio to show me five images for a new screen. After I pick three, use them with the DESIGN_PRESS references and my links to build interactive designs. Use design-implement when I ask to apply my choice.
 
 For research alone, call `$design-reference` in Codex or `/design-reference` in Claude Code.
 

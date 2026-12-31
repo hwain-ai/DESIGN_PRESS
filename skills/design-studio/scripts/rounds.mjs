@@ -19,12 +19,12 @@ function checkRound({round,reviewId}){
     typeof reviewId==='string'&&uuid.test(reviewId),'회차와 비교 식별자를 확인하세요.')
 }
 
-export function createRounds(project,mixer=createMixer({size:project.catalog.length,axisCount:project.axes.length})){
+export function createRounds(project,mixer){
  const {catalog,id:projectId}=project
  const axes=project.axes.map(item=>item.id)
  return {
    readFeedback:data=>readFeedback(data,projectId,catalog,axes),
-   prepare:(data,variants)=>prepare(data,variants,projectId,catalog,axes,mixer)
+   prepare:(data,variants)=>prepare(data,variants,project,axes,mixer??createMixer({size:catalog.length,axisCount:axes.length}))
  }
 }
 
@@ -67,11 +67,11 @@ function readFeedback(data,projectId,catalog,axes){
   return {next:first?'new-directions':'new-variants',count,round:data.round+1,fixed,taste,rejected}
 }
 
-function prepare(data,variants,projectId,catalog,axes,mixer){
+export function readSelection(data,{id:projectId,catalog}){
   check(data?.format==='design-press-selection-v1'&&data.projectId===projectId,'이 프로젝트의 선택 파일을 확인하세요.')
   checkRound(data)
-  if(data.order!==undefined)check(JSON.stringify(data.order)===JSON.stringify(axes),'비교 항목의 순서가 변경되었습니다.')
-  const {round,reviewId}=data
+  const {round}=data
+  if(round===1)check(!('previous' in data||'decisions' in data||'choice' in data),'첫 선택 파일에는 이전 회차가 없어야 합니다.')
   const notes=[]
   function readNote(value){
     check(typeof value==='string'&&value.length<=4000,'의견은 4,000자 이내의 문자열로 입력하세요.')
@@ -89,6 +89,13 @@ function prepare(data,variants,projectId,catalog,axes,mixer){
   })
   const picks=shortlist.map(s=>s.number-1)
   check(new Set(picks).size===3,'중복된 시안이 있습니다.')
+  return {shortlist,picks,notes,readNote}
+}
+
+function prepare(data,variants,project,axes,mixer){
+  const {shortlist,picks,notes,readNote}=readSelection(data,project)
+  if(data.order!==undefined)check(JSON.stringify(data.order)===JSON.stringify(axes),'비교 항목의 순서가 변경되었습니다.')
+  const {round,reviewId}=data
   const rules=axes.map(()=>({locked:null,blocked:[],scores:{}}))
 
   function inspect(rows,previous){
@@ -121,8 +128,6 @@ function prepare(data,variants,projectId,catalog,axes,mixer){
       if(d.locked)rules[i].locked=source
       rules[i].scores[source]=d.choice===null?1:2
     })
-  }else{
-    check(!('previous' in data||'decisions' in data||'choice' in data),'첫 선택 파일에는 이전 회차가 없어야 합니다.')
   }
   const result={round:round+1,shortlist,reviewId}
   if(variants!==undefined)return {...result,variants:inspect(variants,false)}

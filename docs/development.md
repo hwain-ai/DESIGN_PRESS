@@ -19,6 +19,17 @@
 
 ## 2. 실행할 HTML 만들기
 
+새 제품은 [이미지 5장 비교](../skills/design-studio/references/image-first.md)로 시작합니다. 이미지 생성은 에이전트가 담당합니다. 아래 명령은 저장소에 포함된 가상의 채팅 앱 이미지로 첫 비교 파일을 만듭니다. 둘째 명령은 세 장을 고른 뒤 받은 파일이 있어야 실행할 수 있습니다.
+
+```sh
+node scripts/next-round.mjs --project examples/image-chat --start local/images.html
+node scripts/next-round.mjs --project examples/image-chat --brief local/design-selection-r1.json
+```
+
+`--brief`의 `selectedImages`를 직접 열고 사용자 의견을 확인하세요. 선택 후에만 비교 항목과 조사 기록, `imageLinks`, 평가 기준을 작성합니다. 조합을 계산하면 `assembly`에 항목별 이미지와 출처가 표시됩니다. 원본을 바꾸면 이전 선택 파일을 사용할 수 없습니다. 예제를 실제 작업에 쓸 때는 먼저 `examples/image-chat`을 `local/` 안에 복사하고 그 사본을 프로젝트로 지정하세요.
+
+### 기존 실행 예제
+
 채팅 앱 하나만 확인할 때는 다음 명령을 실행하세요. 마지막 `screens.js`는 이 예제에 필요한 추가 화면 코드입니다.
 
 ```sh
@@ -79,9 +90,10 @@ node scripts/next-round.mjs --project examples/reading-list local/design-selecti
 node --test tests/*.mjs
 ```
 
-화면 검사에는 Python용 Playwright(브라우저를 조작해 화면을 검사하는 도구)와 Chromium이 필요합니다. 처음 두 명령은 채팅 앱과 외부 폴더의 독서 목록에서 선택·거절 파일을 주고받는 과정을 확인합니다. 나머지는 채팅 예제, 공통 기능과 이전 예제를 검사합니다.
+화면 검사에는 Python용 Playwright(브라우저를 조작해 화면을 검사하는 도구)와 Chromium이 필요합니다. 첫 명령은 실제 이미지 다섯 장의 비교와 취향 파일 저장, 별도 문구점 테스트에서 2차 조작과 3차 고정을 검사합니다.
 
 ```sh
+python tests/image_round_trip_test.py
 python tests/round_trip_test.py
 python tests/project_round_trip_test.py
 python tests/criteria_round_trip_test.py

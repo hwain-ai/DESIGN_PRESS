@@ -6,7 +6,7 @@
 
 ## 먼저 준비하기
 
-1. [DESIGN_PRESS 압축 파일](https://github.com/hwain-ai/DESIGN_PRESS/archive/refs/heads/main.zip)을 받아 압축을 풉니다. 이미 받은 폴더가 있다면 그대로 사용하세요.
+1. 사용할 버전의 저장소를 준비하세요. GitHub에서는 해당 브랜치에서 **Code → Download ZIP**을 누른 뒤 압축을 풉니다. 이미 받은 폴더가 있다면 그대로 사용하세요.
 2. `README.md`, `scripts`, `skills`가 함께 보이는 폴더를 여세요. Windows에서는 탐색기 주소창에 `powershell`을 입력하고 Enter를 누르세요. macOS와 Linux에서는 그 폴더에서 터미널을 여세요.
 3. 설치에 필요한 프로그램인 Node.js가 있는지 아래 명령으로 확인하세요.
 
@@ -52,7 +52,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --apply
 
 프로젝트에서 AI가 읽는 작업 지침에 아래 문장을 추가할 수 있습니다. Codex에서는 프로젝트의 `AGENTS.md`를 사용합니다. 설치 도구가 이 파일을 수정하지는 않습니다.
 
-> 앱이나 웹 화면을 만들 때는 DESIGN_PRESS에 등록된 자료와 내가 준 링크에서 공식 예제와 실제 부품을 먼저 확인해 주세요. 시안을 비교할 때는 design-studio, 선택한 디자인을 제품에 적용할 때는 design-implement 절차를 따라 주세요.
+> 새 앱이나 웹 화면을 비교할 때 design-studio로 이미지 5장을 먼저 보여 주세요. 제가 고른 3장과 DESIGN_PRESS에 등록된 자료, 제가 준 링크를 바탕으로 동작 시안을 만들어 주세요. 제품에 적용을 요청하면 design-implement를 사용해 주세요.
 
 조사만 원할 때는 `design-reference`를 직접 호출하세요.
 

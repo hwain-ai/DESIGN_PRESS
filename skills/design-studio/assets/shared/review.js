@@ -14,7 +14,7 @@
    throw Error('Invalid project configuration')
  }
  const number=i=>first?String(i+1).padStart(2,'0'):letters[i]
- const key='design-press.'+projectId+'.'+(nextRound.reviewId||'start')+'.r'+round+'.'+
+ const key='design-press.'+projectId+'.'+(roundProject.imageSet?roundProject.imageSet+'.':'')+(nextRound.reviewId||'start')+'.r'+round+'.'+
    JSON.stringify([order,catalog.map(c=>c.id),variants.map(v=>v.mix),locks])
  const blank=()=>({reviewId:nextRound.reviewId||crypto.randomUUID(),choice:null,picks:[],rejected:false,
    notes:variants.map(()=>''),comment:'',decisions:axes.map(([id])=>({
@@ -110,7 +110,7 @@
    }else if(b.id==='reject'||b.id==='rejectAll'){
      const fixed=state.decisions.flatMap((d,i)=>d.locked?[{id:d.id,source:variants[d.choice].mix[i]}]:[])
      const rejected=first?catalog:variants.map((v,i)=>({id:letters[i],title:v.title,mix:v.mix}))
-     askTaste({projectId,round,reviewId,rejected,fixed,previous:state.tasteFeedback,persist:taste=>{
+     askTaste({projectId,imageSet:roundProject.imageSet,round,reviewId,rejected,fixed,previous:state.tasteFeedback,persist:taste=>{
        state.tasteFeedback=taste
        state.choice=null;state.picks=[];state.rejected=true
        state.decisions.forEach(d=>{if(!d.locked)d.choice=null})
@@ -140,7 +140,7 @@
    }else if(b.id==='previewMix'){
      preview(state.decisions.map((d,i)=>variants[d.choice].mix[i]),'선택한 조합')
    }else if(b.id==='export'||b.id==='next'){
-     const result={format:'design-press-selection-v1',projectId,round,reviewId,order,comment:state.comment}
+     const result={format:'design-press-selection-v1',projectId,imageSet:roundProject.imageSet,round,reviewId,order,comment:state.comment}
      if(first){
        result.shortlist=state.picks.map(i=>({...catalog[i],number:i+1,comment:state.notes[i]}))
      }else{
