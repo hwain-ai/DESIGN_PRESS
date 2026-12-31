@@ -708,7 +708,7 @@ function askTaste({projectId,round,reviewId,rejected,fixed,previous,persist}){
  pop.innerHTML='<div class="dialog-head"><h2 id="dialogTitle">다음에는 어떤 디자인이 좋을까요?</h2><button class="iconbtn" id="cancelFeedback" aria-label="닫기">'+ic('close')+'</button></div>'+
    '<div class="pane"><p>한 항목만 답해도 됩니다. 여러 개를 고르거나 직접 적어 주세요. '+(round===1?'세 안을 고를 필요가 없습니다.':'고정한 부분은 다음 요청에도 유지됩니다.')+'</p>'+
    groups.map(group).join('')+'<label for="tasteComment">더 원하는 점이나 좋아하는 앱이 있다면 적어 주세요.</label>'+
-   '<textarea id="tasteComment" rows="3" maxlength="1200" placeholder="예를 들어 글자는 크게, 대화는 가운데에 두고 오른쪽 자료창은 숨겨 주세요.">'+esc(previous?.comment)+'</textarea>'+
+   '<textarea id="tasteComment" rows="3" maxlength="1200" placeholder="예를 들어 글자는 키우고 자주 쓰는 버튼을 아래에 두고 싶어요.">'+esc(previous?.comment)+'</textarea>'+
    '<div class="dialog-bottom"><button class="btn white" id="unsure">아직 잘 모르겠어요</button><button class="btn primary" id="saveFeedback">'+ic('download',16)+'취향 저장 및 파일 받기</button></div>'+
    '<p role="status" id="tasteStatus">선택한 답변과 거절한 시안 정보만 파일에 담습니다. 자동으로 전송되지 않습니다.</p></div>'
  pop.showModal()

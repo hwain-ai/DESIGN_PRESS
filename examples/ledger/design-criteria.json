@@ -1,0 +1,52 @@
+{
+  "projectId": "ledger",
+  "goal": "한 손으로 월 잔액과 날짜별 합계를 보고 지난 금요일의 거래를 찾는다.",
+  "diversity": ["details"],
+  "criteria": [
+    {
+      "id": "balance-first",
+      "source": "Apple HIG · Typography",
+      "evidence": "크기와 굵기로 중요한 글자를 구별",
+      "reason": "하루 한도나 누적액보다 이번 달 남은 예산을 가장 먼저 읽는다.",
+      "when": {"summary": ["overview", "pocket", "reserve"]},
+      "weight": 4,
+      "verify": "월 잔액이 거래 금액보다 큰지 측정하고 390px에서 글자를 키워도 금액 전체가 보이는지 확인한다."
+    },
+    {
+      "id": "daily-total",
+      "source": "Fluent 2 · Layout",
+      "evidence": "관련 정보는 가까이 묶고 다른 그룹은 여백으로 나눈다.",
+      "reason": "날짜 뒤에 합계를 붙이면 각 항목을 더하지 않아도 하루 지출을 알 수 있다.",
+      "when": {"history": ["journal", "week", "calendar", "compare"]},
+      "weight": 3,
+      "verify": "금요일 날짜와 14,900원이 같은 행에 나오며 같은 날의 거래 합과 일치하는지 확인한다."
+    },
+    {
+      "id": "collapsed-header",
+      "source": "Fluent 2 · Accordion",
+      "evidence": "필수 정보는 접힌 영역 밖에 둔다.",
+      "reason": "날짜별 합계와 접기를 함께 쓰면 지난 거래를 열기 전에도 금요일 지출을 볼 수 있다.",
+      "when": {"history": ["journal", "week", "calendar", "compare"], "details": ["journal", "total", "reserve"]},
+      "weight": 2,
+      "verify": "금요일을 열어 두 거래를 확인하고 다시 접어도 머리글의 합계가 남는지 검사한다."
+    },
+    {
+      "id": "hidden-total",
+      "source": "Fluent 2 · Accordion",
+      "evidence": "필수 정보는 접힌 영역 밖에 둔다.",
+      "reason": "날짜만 표시하고 거래까지 접어 두면 하루 지출을 파악하려고 매번 펼쳐야 한다.",
+      "when": {"history": ["overview", "pace", "categories", "total", "pocket", "reserve"], "details": ["journal", "total", "reserve"]},
+      "weight": -3,
+      "verify": "접힌 상태에서 지난 날짜의 합계가 빠지는 경우 사용자 의견에 따라 합계 표시를 검토한다."
+    },
+    {
+      "id": "reachable-action",
+      "source": "Fluent 2 · Layout",
+      "evidence": "좁은 화면에서는 핵심 정보와 동작을 우선한다.",
+      "reason": "아래쪽에 있는 지출 추가 버튼은 긴 내역을 보다가 위로 이동하지 않고 누를 수 있다.",
+      "when": {"action": ["calendar", "pocket", "reserve"]},
+      "weight": 2,
+      "verify": "아래까지 스크롤해 마지막 거래와 지출 추가 버튼이 겹치지 않는지 확인하고 입력을 취소한 뒤 버튼에 초점이 돌아오는지 확인한다."
+    }
+  ]
+}

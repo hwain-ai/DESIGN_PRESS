@@ -1,0 +1,29 @@
+{
+  "mode": "reference",
+  "sources": [
+    {
+      "name": "Apple HIG · Typography",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/typography",
+      "kind": "rule",
+      "via": ["docs"],
+      "observed": "크기와 굵기로 중요한 글자를 구별하고 글자를 확대해도 상대적인 위계를 유지한다.",
+      "usage": "월 잔액과 거래별 금액의 우선순위를 구분한다. 웹에서의 크기는 이 프로젝트에서 정한다."
+    },
+    {
+      "name": "Fluent 2 · Layout",
+      "url": "https://fluent2.microsoft.design/layout",
+      "kind": "rule",
+      "via": ["docs"],
+      "observed": "관련 정보는 가까이 묶고 다른 그룹은 여백으로 나눈다. 좁은 화면에서는 핵심 정보와 동작을 우선한다.",
+      "usage": "날짜와 합계를 한 행에 묶고 거래 묶음 사이에 간격을 둔다. 지출 추가 버튼이 내역을 가리지 않는지 확인한다."
+    },
+    {
+      "name": "Fluent 2 · Accordion",
+      "url": "https://fluent2.microsoft.design/components/web/react/core/accordion/usage",
+      "kind": "rule",
+      "via": ["docs"],
+      "observed": "필수 정보는 접힌 영역 밖에 둔다. 제목으로 내용을 구분하고 펼침 상태를 보조 기술에도 전달한다.",
+      "usage": "날짜별 내역을 접어도 합계와 월 잔액이 남게 한다. 접기와 펼치기는 브라우저의 details와 summary로 구현한다."
+    }
+  ]
+}

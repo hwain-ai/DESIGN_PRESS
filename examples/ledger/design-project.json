@@ -1,0 +1,22 @@
+{
+  "id": "ledger",
+  "title": "모바일 가계부",
+  "catalog": [
+    {"id": "overview", "title": "남은 예산"},
+    {"id": "pace", "title": "하루 예산"},
+    {"id": "journal", "title": "날짜별 원장"},
+    {"id": "week", "title": "이번 주 흐름"},
+    {"id": "categories", "title": "분류별 지출"},
+    {"id": "total", "title": "누적 지출"},
+    {"id": "calendar", "title": "달력에서 찾기"},
+    {"id": "pocket", "title": "빠른 기록"},
+    {"id": "compare", "title": "전월과 비교"},
+    {"id": "reserve", "title": "목표 잔액"}
+  ],
+  "axes": [
+    {"id": "summary", "title": "예산 표시"},
+    {"id": "history", "title": "거래 묶음"},
+    {"id": "action", "title": "지출 추가"},
+    {"id": "details", "title": "내역 찾기"}
+  ]
+}

@@ -1,8 +1,8 @@
 import {fileURLToPath} from 'node:url'
 
-// Built-in samples retain their original file associations and ranking behavior.
+// Only resolve the locations of built-in samples. Their ranking rules travel with the project.
 const folder=name=>fileURLToPath(new URL(name,import.meta.url))
 export const examples=new Map([
-  ['chat-apps',{folder:folder('./chat-apps'),loadMixer:async()=> (await import('./chat-apps/combine.mjs')).default}],
+  ['chat-apps',{folder:folder('./chat-apps')}],
   ['reading-list',{folder:folder('./reading-list'),legacy:true}]
 ])

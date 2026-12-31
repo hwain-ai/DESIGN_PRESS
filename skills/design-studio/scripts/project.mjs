@@ -26,3 +26,23 @@ export function readProject(folder){
     new Set(scripts).size!==scripts.length)throw Error('scripts에는 로컬 보조 스크립트 파일명만 허용합니다.')
   return {id:data.id,title:data.title,catalog:items('catalog',3),axes:items('axes',1),scripts}
 }
+
+export function readSources(folder,legacy=false){
+  let data
+  try{data=JSON.parse(readFileSync(join(folder,'design-sources.json'),'utf8').replace(/^\uFEFF/,''))}
+  catch(err){throw new Error('design-sources.json을 준비하세요. 확인한 예제와 적용 방법이 필요합니다.',{cause:err})}
+  const filled=s=>typeof s==='string'&&s.trim()
+  if(legacy&&data?.mode==='legacy'&&filled(data.reason))return data
+  if(data?.mode==='original'&&data.requestedByUser===true&&filled(data.reason))return data
+  if(data?.mode!=='reference'||!Array.isArray(data.sources)||!data.sources.length){
+    throw new Error('공식 예제를 확인하고 design-sources.json에 출처와 적용 근거를 기록하세요.')
+  }
+  for(const source of data.sources){
+    if(!filled(source?.name)||!filled(source.observed)||!filled(source.usage)||
+       !['component','adapted','rule','photo'].includes(source.kind)||!filled(source.url)||!/^https:\/\//.test(source.url)||
+       !Array.isArray(source.via)||!source.via.length||!source.via.every(m=>['cli','mcp','skill','docs','source'].includes(m))){
+      throw new Error('출처 이름, HTTPS 주소, 확인 방법, 관찰·적용 내용과 사용 유형을 확인하세요.')
+    }
+  }
+  return data
+}

@@ -1,0 +1,15 @@
+.store {max-width:640px; margin:auto; padding:14px; font-size:15px; text-align:left; background:#fbfaf6; color:#292f3b}
+.store .products {display:grid; gap:10px; margin:16px 0}
+.store .tiles {grid-template-columns:repeat(2,minmax(0,1fr))}
+.store article {padding:12px; display:grid; gap:10px; background:white; border:1px solid #e5e1db; border-radius:8px}
+.store h3,.store p {margin:0}
+.store .sale strong {font-size:1.25em; color:#983619}
+.store s {color:#63666c}
+.store article button {font-weight:600; padding:10px 4px; width:100%; background:#293751; color:white; border-radius:6px}
+.store summary {cursor:pointer}
+.store p,.store output,.store summary {font-size:.9em}
+.store.mini {font-size:12px}
+.store.mini article {padding:8px}
+.store.mini .products {margin:8px 0}
+.store.live {container-type:inline-size}
+@container (max-width:380px){.store .tiles{grid-template-columns:1fr}}

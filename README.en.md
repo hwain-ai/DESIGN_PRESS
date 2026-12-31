@@ -18,10 +18,12 @@ Side by side, the choice gets more specific. **“Keep the large balance from A 
 
 ## How it works
 
-1. **Describe the screen.** Tell your assistant what people need to do. It reviews relevant design references and official examples, then shows ten complete designs side by side.
+1. **Describe the screen.** Tell your assistant what people need to do. It reviews relevant references, defines checks for your project, and shows ten complete designs side by side.
 2. **Pick three.** Leave a note on each design and add any requests that apply to all three. Save your selection.
 3. **Attach the file to your chat.** Your assistant uses the three designs and your notes to create three new options in a fresh HTML file. Lock the parts you want to keep and repeat as needed.
 4. **Apply your choice.** When you're ready, tell your assistant which screen to change. It updates your project and checks that the result works.
+
+In a budgeting app, can you see the daily total when transactions are collapsed? In a store, is each price grouped with the right purchase button? Your assistant uses checks like these to compare combinations and test the screens. **Your locked choices and feedback take priority.**
 
 ## Try the demo
 

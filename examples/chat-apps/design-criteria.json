@@ -1,0 +1,70 @@
+{
+  "projectId": "chat-apps",
+  "goal": "대화와 여행 자료를 함께 보면서 메뉴를 열고 답변을 읽고 다음 질문을 보낼 수 있다.",
+  "diversity": ["layout", "answer"],
+  "criteria": [
+    {
+      "id": "top-menu",
+      "source": "Material 3 · Layout",
+      "evidence": "내비게이션과 본문의 역할을 분리",
+      "reason": "가로 폭을 모두 쓰는 화면에서는 위쪽 메뉴가 본문 너비를 유지한다.",
+      "when": {"layout": ["focus", "paper", "sources"], "navigation": ["focus", "paper", "sources"]},
+      "weight": 2,
+      "verify": "좁은 창에서 메뉴를 열었다 닫으면 본문이 처음 폭으로 돌아오는지 확인한다."
+    },
+    {
+      "id": "rail-menu",
+      "source": "Material 3 · Layout",
+      "evidence": "창의 폭에 따라 내비게이션과 본문의 역할을 분리",
+      "reason": "문서나 카드에 쓸 폭을 남기려면 좁은 아이콘 메뉴가 유리하다.",
+      "when": {"layout": ["canvas", "cards"], "navigation": ["canvas", "cards"]},
+      "weight": 2,
+      "verify": "넓은 창에서 메뉴를 펼친 상태로 문서나 카드의 오른쪽 끝이 보이는지 확인한다."
+    },
+    {
+      "id": "history-menu",
+      "source": "prompt-kit · Full chat app",
+      "evidence": "왼쪽 대화 이력",
+      "reason": "이력 목록 자리가 있는 화면에는 제목을 읽고 전환할 수 있는 메뉴를 우선한다.",
+      "when": {"layout": ["atlas", "inbox", "tasks", "code", "context"], "navigation": ["atlas", "inbox", "tasks", "code", "context"]},
+      "weight": 2,
+      "verify": "제목으로 대화를 구분하고 다른 대화로 전환해도 목록이 본문을 가리지 않는지 확인한다."
+    },
+    {
+      "id": "menu-footprint",
+      "source": "Material 3 · Layout",
+      "evidence": "내비게이션과 본문의 역할을 분리",
+      "reason": "같이 설계한 메뉴와 배치는 본문 시작 위치가 맞을 가능성이 높다.",
+      "same": ["layout", "navigation"],
+      "weight": 1,
+      "verify": "큰 창과 작은 창에서 메뉴를 열고 닫으며 본문 첫 줄과 겹치지 않는지 확인한다."
+    },
+    {
+      "id": "answer-type",
+      "source": "Apple HIG · Typography",
+      "evidence": "제목과 본문의 차이를 글자 크기와 굵기로 전달",
+      "reason": "답변과 함께 설계한 서체의 제목과 본문 위계를 우선 검토한다.",
+      "same": ["type", "answer"],
+      "weight": 2,
+      "verify": "글자를 확대해도 답변 제목과 본문이 구분되고 잘리지 않는지 확인한다."
+    },
+    {
+      "id": "reply-width",
+      "source": "coss ui · Chat UI",
+      "evidence": "ChatConversation, ChatMessage, Avatar, Composer의 조합",
+      "reason": "동일 화면의 답변과 입력창은 좌우 여백과 폭을 함께 맞출 수 있다.",
+      "same": ["answer", "composer"],
+      "weight": 1,
+      "verify": "한 줄에서 여러 줄로 입력한 뒤 지웠을 때 답변과 입력창 정렬을 확인한다."
+    },
+    {
+      "id": "split-photo",
+      "source": "Astryx · AI Chat Conversation",
+      "evidence": "대화 옆에서 생성한 문서를 독립적으로 확인하는 분할 화면",
+      "reason": "오른쪽 자료 영역이 열린 상태에서 큰 사진까지 보이면 대화 폭이 부족할 수 있다.",
+      "when": {"layout": ["canvas", "tasks", "context"], "answer": ["atlas", "cards"]},
+      "weight": -3,
+      "verify": "자료 패널을 열고 긴 답변과 사진의 가로 넘침을 확인한 뒤 패널을 닫는다."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "projectId": "stationery",
+  "goal": "여러 상품의 판매가를 비교하고 원하는 물건만 장바구니에 담는다.",
+  "diversity": ["display"],
+  "criteria": [
+    {
+      "id": "local-purchase",
+      "source": "Fluent 2 · Card",
+      "evidence": "상품 하나의 정보와 관련 동작을 한곳에 묶는다.",
+      "reason": "여러 상품을 나란히 볼 때 카드 안의 담기 버튼이 어떤 상품에 속하는지 구별하기 쉽다.",
+      "when": {"display": ["grid", "notes"], "buy": ["line", "compare"]},
+      "weight": 5,
+      "verify": "두 번째 상품의 담기를 눌러 두 번째 상품명과 수량만 바뀌는지 확인한다."
+    },
+    {
+      "id": "sale-price",
+      "source": "Apple HIG · Typography",
+      "evidence": "중요도에 따라 글자 크기와 굵기를 다르게 한다.",
+      "reason": "정가보다 판매가를 강조하면 실제 결제할 가격을 빠르게 비교할 수 있다.",
+      "when": {"amount": ["compare", "grid"]},
+      "weight": 3,
+      "verify": "휴대폰과 PC에서 실제 판매가가 정가보다 크고 두 값이 잘리지 않는지 확인한다."
+    },
+    {
+      "id": "ambiguous-target",
+      "source": "Fluent 2 · Card",
+      "evidence": "동작이 여러 개면 별개의 버튼으로 구별한다.",
+      "reason": "여러 열의 목록에서 상품을 연 뒤에만 구매할 수 있으면 동작을 찾기 어렵다.",
+      "when": {"display": ["grid", "notes"], "buy": ["grid", "notes"]},
+      "weight": -2,
+      "verify": "상세 정보를 열고 닫을 때 구매 버튼의 노출 상태와 상품명이 일치하는지 확인한다."
+    }
+  ]
+}

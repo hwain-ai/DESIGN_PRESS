@@ -1,5 +1,6 @@
-import {readProject} from './project.mjs'
-import {mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs'
+import {readProject,readSources} from './project.mjs'
+import {readCriteria} from './criteria.mjs'
+import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
@@ -7,30 +8,21 @@ const shared = fileURLToPath(new URL('../assets/shared/', import.meta.url))
 const read = (folder, name) => readFileSync(join(folder, name), 'utf8').replaceAll('\r\n','\n')
 
 // Only use reviewed local project code. The generated page executes these scripts.
-function proof(folder,legacy){
-  let data
-  try{data=JSON.parse(read(folder,'design-sources.json'))}
-  catch(err){throw new Error('design-sources.json을 준비하세요. 확인한 예제와 적용 방법이 필요합니다.',{cause:err})}
-  if(legacy&&data.mode==='legacy'&&data.reason?.trim())return data
-  if(data.mode==='original'&&data.requestedByUser===true&&data.reason?.trim())return data
-  if(data.mode!=='reference'||!Array.isArray(data.sources)||!data.sources.length){
-    throw new Error('공식 예제를 확인하고 design-sources.json에 출처와 적용 근거를 기록하세요.')
-  }
-  for(const source of data.sources){
-    if(!source.name?.trim() || !source.observed?.trim() || !source.usage?.trim() ||
-       !['component','adapted','rule','photo'].includes(source.kind) || !/^https:\/\//.test(source.url) ||
-       !Array.isArray(source.via)||!source.via.length||!source.via.every(m=>['cli','mcp','skill','docs','source'].includes(m))){
-      throw new Error('출처 이름, HTTPS 주소, 확인 방법, 관찰·적용 내용과 사용 유형을 확인하세요.')
-    }
-  }
-  return data
-}
-
 export function render(folder, destination, extraScripts = [], {legacy=false,round=null,project=null} = {}) {
   if (!destination.endsWith('.html') || extraScripts.some(name => !/^[\w-]+\.js$/.test(name))) {
     throw new Error('출력 HTML 경로와 프로젝트 안의 추가 스크립트 파일명을 확인하세요.')
   }
-  const references=proof(folder,legacy)
+  const references=readSources(folder,legacy)
+  if(!round&&existsSync(join(folder,'design-project.json'))){
+    project??=readProject(folder)
+    const criteria=readCriteria(folder,project,references)
+    // Project-driven screens use roundProject and the file-handoff UI, even via render.mjs.
+    // The bundled packs keep their independent comparison entry points.
+    if(criteria&&!references.pack){
+      round={round:1}
+      if(!extraScripts.length)extraScripts=project.scripts
+    }
+  }
   const dependencies=[]
   const json=value=>JSON.stringify(value).replaceAll('<','\\u003c')
   const withFeedback=!!round||references.pack==='chat-apps'

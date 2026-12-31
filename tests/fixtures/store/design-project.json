@@ -1,0 +1,15 @@
+{
+  "id": "stationery",
+  "title": "문구점 상품 목록",
+  "catalog": [
+    {"id": "grid", "title": "진열대"},
+    {"id": "line", "title": "빠른 주문"},
+    {"id": "compare", "title": "가격 비교"},
+    {"id": "notes", "title": "사양 보기"}
+  ],
+  "axes": [
+    {"id": "display", "title": "목록 형태"},
+    {"id": "amount", "title": "판매가"},
+    {"id": "buy", "title": "구매 동작"}
+  ]
+}

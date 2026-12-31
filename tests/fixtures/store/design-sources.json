@@ -1,0 +1,21 @@
+{
+  "mode": "reference",
+  "sources": [
+    {
+      "name": "Fluent 2 · Card",
+      "url": "https://fluent2.microsoft.design/components/web/react/core/card/usage",
+      "kind": "rule",
+      "via": ["docs"],
+      "observed": "상품 하나의 정보와 관련 동작을 한곳에 묶는다. 동작이 여러 개면 별개의 버튼으로 구별한다.",
+      "usage": "카드 안에서 세부 정보 보기와 상품별 담기 버튼을 구분한다."
+    },
+    {
+      "name": "Apple HIG · Typography",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/typography",
+      "kind": "rule",
+      "via": ["docs"],
+      "observed": "중요도에 따라 글자 크기와 굵기를 다르게 한다.",
+      "usage": "판매가와 정가를 함께 표시하는 경우 판매가를 먼저 읽도록 한다."
+    }
+  ]
+}

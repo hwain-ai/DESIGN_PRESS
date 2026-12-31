@@ -1,11 +1,20 @@
 const limit=18
 
+function unpack(row){
+  const mix=[]
+  for(let node=row;node.parent;node=node.parent)mix.push(node.id)
+  return mix.reverse()
+}
+
 // Equal source sets and comparison axes have the same possible continuations.
 // Keep enough prefixes to fill every batch, even if all later axes are locked.
-function trim(rows){
+function trim(rows,rankPrefix){
   if(rows.length<=729)return rows
   const counts=new Map()
-  return rows.sort((a,b)=>b.history-a.history).filter(row=>{
+  // A reference-based match may involve an early choice and a later axis.
+  // Prefer promising prefixes before truncation without dropping source diversity.
+  if(rankPrefix)for(const row of rows)row.rank=rankPrefix(unpack(row),row.history)
+  return rows.sort((a,b)=>rankPrefix?b.rank-a.rank:b.history-a.history).filter(row=>{
     const key=row.mask+':'+row.signature
     const count=counts.get(key)??0
     counts.set(key,count+1)
@@ -13,7 +22,7 @@ function trim(rows){
   })
 }
 
-export function createMixer({size,axisCount,score,diversity=[0,1]}){
+export function createMixer({size,axisCount,score,rankPrefix,diversity=[0,1]}){
   if(!Number.isSafeInteger(size)||size<3||!Number.isSafeInteger(axisCount)||axisCount<1)
     throw new RangeError('후보는 3개 이상, 비교 항목은 1개 이상이어야 합니다.')
   if(!Array.isArray(diversity)||diversity.length>2||!diversity.every(i=>Number.isInteger(i)&&i>=0))
@@ -45,17 +54,15 @@ export function createMixer({size,axisCount,score,diversity=[0,1]}){
         parent,id,mask:parent.mask|(1<<picks.indexOf(id)),
         signature:priorities.includes(i)?parent.signature+','+id:parent.signature,
         history:parent.history+(constraints[i].scores?.[id]??0)
-      }))))
+      }))),rankPrefix)
     }
     // Score complete mixes only. For large searches, custom scores rank the
     // surviving candidates. The default additive history is exact after trimming.
     const pool=[]
     for(const row of rows){
-      const mix=[]
-      for(let node=row;node.parent;node=node.parent)mix.push(node.id)
+      const mix=unpack(row)
       if(requireAll&&new Set(mix).size!==required)continue
-      mix.reverse()
-      pool.push({mix,score:score?score(mix,constraints):row.history})
+      pool.push({mix,score:score?score(mix,constraints,row.history):row.history})
     }
     pool.sort((a,b)=>b.score-a.score)
     const result=[]

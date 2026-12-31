@@ -13,6 +13,7 @@
 | 여러 제품에 쓰이는 비교·기록·동기화 기능 | [공통 화면 코드](../skills/design-studio/assets/shared) |
 | 제품별 화면과 공통 후속 비교 | [채팅 화면](../examples/chat-apps/screens.js) · [회차 비교](../skills/design-studio/assets/shared/review.js) · [전체 거절](../skills/design-studio/assets/shared/feedback.js) |
 | 회차별 선택 검사와 조합 계산 | [rounds.mjs](../skills/design-studio/scripts/rounds.mjs) · [combine.mjs](../skills/design-studio/scripts/combine.mjs) |
+| 조사 근거에서 평가 기준을 만들고 검사하기 | [에이전트 작성 안내](../skills/design-studio/references/criteria.md) · [criteria.mjs](../skills/design-studio/scripts/criteria.mjs) |
 
 새 제품은 별도 폴더에서 시작하세요. 제품에 맞게 비교 항목과 시안을 정하고, 다른 제품과 기록이 섞이지 않도록 제품 ID와 브라우저 저장 키를 따로 지정합니다. [제작 안내](../skills/design-studio/references/create.md)에 파일 구성, 주문 목록 예제와 후보 연결 방법이 있습니다.
 
@@ -37,6 +38,24 @@ node build.mjs
 ## 3. 다른 프로젝트에서 비교를 이어 가기
 
 [회차 도구](../scripts/next-round.mjs)는 프로젝트 설정에서 후보 목록과 비교 항목을 읽습니다. [독서 목록](../examples/reading-list/design-project.json)은 책 배치와 표지 색감 두 항목을, [채팅 앱](../examples/chat-apps/design-project.json)은 여섯 항목을 사용합니다.
+
+### 프로젝트마다 다른 기준으로 평가하기
+
+에이전트는 조사한 내용을 `design-sources.json`에 기록하고 해당 제품의 목적과 비교 항목에 맞는 `design-criteria.json`을 만듭니다. 사용자는 처음에 제품과 목표만 알려 주면 됩니다. `--brief`는 에이전트에게 조사 기록과 항목을 전달합니다. 별도 AI 서비스를 호출하거나 웹을 자동으로 조사하지 않습니다.
+
+가계부의 [자료](../examples/ledger/design-sources.json), [항목](../examples/ledger/design-project.json), [평가 기준](../examples/ledger/design-criteria.json)을 대조해 보세요. 다음 명령은 저장소 루트에서 실행합니다. 기존 HTML은 덮어쓰지 않습니다.
+
+```sh
+node skills/design-studio/scripts/next-round.mjs --project examples/ledger --brief
+node skills/design-studio/scripts/next-round.mjs --project examples/ledger --start local/ledger-1.html
+```
+
+- `--brief`로 관찰을 확인한 다음 에이전트가 [기준 작성 안내](../skills/design-studio/references/criteria.md)에 따라 목표, 근거, 조건, 가중치, 검증 방법을 작성합니다. 위 예제에는 작성한 파일이 있습니다. 이전 버전의 조사 기반 프로젝트도 첫 실행 전에 이 파일을 추가하세요. 누락되거나 다른 프로젝트의 기준이면 명령이 중단됩니다. 기존에 직접 만든 `original`이나 `legacy` 예제에는 조사 근거를 꾸며 넣지 않습니다.
+- 기준과 출처는 지정한 제품 폴더에서 읽습니다. 브라우저가 돌려준 선택 파일로 평가 규칙이나 실행 코드를 바꿀 수 없습니다. 조사 기반 프로젝트의 명령 출력에는 첫 시안, 조합 후보, 최종 세 안 각각에 대해 `evaluation`이 붙습니다. `results[].points`는 `matched`에 적힌 기준의 가중치 합입니다. 추천 순서에는 사용자 선택과 다양성도 영향을 줍니다. 첫 시안 번호와 최종 세 안의 순서는 그대로 유지합니다.
+- 가계부에서 1·3·7번을 고르면 일별 합계를 접힌 상태로 볼 수 있는지 평가합니다. [문구점 검사](../tests/fixtures/store/design-criteria.json)에서는 상품별 구매 버튼과 할인 가격의 배치를 평가합니다. 둘 다 같은 조합 코드를 실행합니다. 점수는 확인할 후보를 좁히는 데 사용하고 실제 화면은 `verify`에 따라 따로 검사합니다.
+- 평가표와 결과는 에이전트가 확인하는 자료입니다. 비교 화면, 다운로드한 선택 파일, 개인 취향 점수에는 추가하지 않습니다.
+
+### 선택 파일을 주고받기
 
 아래 명령은 저장소 최상위 폴더에서 실행합니다. 독서 목록 예제로 첫 화면을 만들고 선택 파일을 받은 뒤, 검토할 조합을 확인하고 다음 비교 화면을 만듭니다. 입력 파일과 출력 폴더는 원하는 위치를 지정할 수 있습니다.
 
@@ -65,6 +84,7 @@ node --test tests/*.mjs
 ```sh
 python tests/round_trip_test.py
 python tests/project_round_trip_test.py
+python tests/criteria_round_trip_test.py
 python tests/chat_apps_test.py
 python tests/chat_previews_test.py
 python tests/source_chat_test.py
@@ -74,6 +94,8 @@ python tests/preference_test.py
 python tests/handoff_test.py
 python tests/projects_test.py
 ```
+
+`criteria_round_trip_test.py`는 스킬을 임시 폴더에 설치하고 가계부와 문구점의 1~3차 비교, 사용자 고정, 전체 거절을 1440px와 390px에서 검사합니다. `--artifacts local/check-1`처럼 새 출력 폴더를 지정하면 가상 데이터로 만든 HTML, 평가 내역, 화면 캡처를 보관합니다.
 
 ## 5. 공개할 변경 확인하기
 

@@ -32,7 +32,7 @@
 
 ### 프로젝트 연결
 
-1. 같은 폴더에 `design-project.json`(후보와 비교 항목), `design-sources.json`(조사 기록), `example.js`(화면 동작), `example.css`(스타일)를 둔다.
+1. 같은 폴더에 `design-project.json`(후보와 비교 항목), `design-sources.json`(조사 기록), [`design-criteria.json`](criteria.md)(에이전트가 관찰에서 도출한 평가 기준), `example.js`(화면 동작), `example.css`(스타일)를 둔다.
 2. 프로젝트 `id`는 다른 제품과 겹치지 않게 정한다. 예를 들어 서재 화면에 책 배치와 색상을 조합한다면 다음과 같이 설정한다.
 
 ```json
@@ -57,6 +57,8 @@
 5. 일반 시안은 `render(choices, -1, live)`로 그린다. `live`가 참일 때는 확대할 요소에 `live` 클래스를 붙인다. 상호작용이 있다면 `connect(root)`를 구현한다. 별도의 축소 화면이 필요할 때만 `thumbnail(mix)`를 추가한다. 브라우저에서 후보 수와 항목이 맞는지, 확대와 조작이 되는지 확인한다.
 
 ### 회차 진행
+
+조사 기반 프로젝트는 에이전트가 먼저 `node scripts/next-round.mjs --project ./product --brief`로 출처와 항목을 확인하고 [평가 기준](criteria.md)을 작성한다. 아래 세 명령의 `evaluation`에서 기준별 근거와 점수를 검토하고 화면에서 `verify`를 확인한다. 개인 의견은 전달받은 파일에서 따로 읽는다.
 
 명령은 이 스킬 폴더 기준이다. `./product`에는 검토한 제품 폴더를 지정한다. 프로젝트 폴더에서 실행하면 `--project`를 생략할 수 있다.
 

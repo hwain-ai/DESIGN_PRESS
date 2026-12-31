@@ -35,6 +35,16 @@ test('missing and incomplete evidence is refused, original requires an explicit 
   assert.ok(readFileSync(out,'utf8').includes('행 높이 직접 비교'))
 })
 
+test('a standalone project render uses its first round without publishing its rubric',t=>{
+  const source=join(root,'examples/ledger')
+  const target=join(temp(t),'budget.html')
+  render(source,target)
+  const html=readFileSync(target,'utf8')
+  assert.ok(html.includes('const roundProject={"id":"ledger"'))
+  assert.ok(html.includes('const nextRound={"round":1}'))
+  assert.doesNotMatch(html,/balance-first|collapsed-header|chat-apps/)
+})
+
 test('coss offline pack keeps the ten official particle sources and notices',t=>{
   const source=join(root,'examples/source-chat')
   const target=join(temp(t),'new.html')

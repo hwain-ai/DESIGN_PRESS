@@ -1,0 +1,76 @@
+.lg-preview {
+  --ink:#172538; --accent:#096452; --muted:#536578; --line:#e1e8eb;
+  color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
+  container-type:inline-size; margin:auto; text-align:left;
+}
+.lg-preview.live {max-width:440px; border-radius:16px; overflow:hidden; box-shadow:0 2px 10px #2533480a}
+.lg-preview.live .lg-shell {font-size:1rem; max-height:68dvh; overflow-y:auto; scrollbar-width:thin}
+.lg-preview.mini .lg-shell {font-size:clamp(11px,3.55cqw,15px); height:28em; overflow:hidden; display:flex; flex-direction:column}
+.lg-preview .lg-shell {padding:0 1em; line-height:1.45; overflow-wrap:anywhere; background:white}
+.lg-preview header,.lg-caption,.lg-date,.lg-item,.lg-form {display:flex; align-items:center; gap:.5em; justify-content:space-between}
+.lg-preview header {min-height:3.4em}
+.lg-preview small {font-size:.85em; color:var(--muted)}
+.lg-preview .lg-add {color:var(--accent); font-weight:700; font-size:.9em; padding:.6em 0}
+.lg-summary {padding:1em 1.1em; border-radius:.8em; background:#eef3f6; position:relative}
+.lg-summary strong {display:block; line-height:1.25; font-size:1.6em; margin:.12em 0; letter-spacing:-.045em}
+.lg-summary.overview,.lg-summary.pocket {background:#103e39; color:white}
+.lg-summary.overview small,.lg-summary.pocket small,.lg-summary.total small {color:#e2f3ee}
+.lg-summary:is(.overview,.pocket,.reserve) strong {font-size:2em}
+.lg-summary.journal {background:#fff; padding:.4em 0 1em; border-bottom:1px solid var(--line); border-radius:0}
+.lg-summary.week {background:#ebf0ff; color:#233e78}
+.lg-summary.total {background:#232d44; color:white}
+.lg-summary.compare {background:#edf6ee}
+.lg-summary.calendar {padding:.75em 1em; background:#ecf5f5; color:var(--accent)}
+.lg-summary.categories {background:#fff2e7; color:#833d1e}
+.lg-summary.reserve {background:#e3f6eb; color:#0c493e}
+.lg-meter {height:.3em; border-radius:.25em; background:#a6bab74a; overflow:hidden; margin:.7em 0 .45em}
+.lg-meter i {display:block; height:100%; background:#60d2ad}
+.lg-summary.reserve .lg-meter i {background:#147a62}
+.lg-bars {display:flex; width:26%; height:2.5em; align-items:end; gap:.23em; position:absolute; right:1em; top:1.2em}
+.lg-bars i {flex:1; background:currentColor; opacity:.34; border-radius:2px}
+.lg-bars i:last-child {opacity:1}
+.lg-caption {min-height:3.2em}
+.lg-date {font-size:.85em; color:var(--muted); padding:.65em 0; border-top:1px solid var(--line)}
+.lg-date b {color:var(--accent)}
+.lg-item {padding:.52em 0; font-size:.94em}
+.lg-item>span {flex:1}
+.lg-item small {background:#eff3f6; padding:.18em .4em; border-radius:.3em}
+.lg-rows>section,.lg-rows>details {padding-bottom:.75em}
+.lg-rows>details {padding-top:0; font-size:inherit}
+.lg-rows summary {cursor:pointer; list-style:none}
+.lg-rows summary .lg-date {font-size:.92em; padding:.8em 0}
+.lg-rows summary .lg-date span {flex:1}
+.lg-rows summary .lg-date:after {content:'＋'; font-weight:700}
+.lg-rows details[open] summary .lg-date:after {content:'−'}
+.lg-dates {display:flex; margin-bottom:.7em; gap:.2em}
+.lg-dates button {flex:1; color:var(--muted); font-size:.85em; padding:.4em 0; border-radius:.5em; background:#f2f5f7}
+.lg-dates button b {display:block; font-size:1.12em}
+.lg-preview .lg-dates button[aria-pressed=true] {background:var(--accent); color:white}
+.lg-bottom {position:sticky; bottom:0; padding:.75em 0; background:white}
+.lg-preview .lg-bottom button,.lg-form button[type=submit] {border-radius:.6em; background:var(--accent); color:white; padding:.85em; width:100%}
+.lg-form {flex-wrap:wrap; position:sticky; bottom:0; padding:1em 0; border-top:1px solid var(--line); background:white}
+.lg-form label {width:100%; font-weight:600}
+.lg-form input {display:block; width:100%; margin:.4em 0; border:1px solid #82939d; border-radius:.45em; padding:.75em}
+.lg-form button {flex:1}
+@container (max-width:320px) {
+  .lg-summary .lg-bars {position:static; width:100%; height:1.5em; margin:.4em 0}
+}
+
+/* Keep the actual transaction pattern visible beside the other options. */
+.lg-preview.mini header {min-height:2.8em; padding-right:32px}
+.lg-preview.mini .lg-summary {padding:.65em .9em}
+.lg-preview.mini .lg-caption {min-height:2.5em}
+.lg-preview.mini .lg-rows {flex:1; overflow:hidden}
+.lg-preview.mini .lg-rows>section,.lg-preview.mini .lg-rows>details {padding-bottom:.25em}
+.lg-preview.mini .lg-date {padding:.36em 0}
+.lg-preview.mini .lg-item {padding:.22em 0}
+.lg-preview.mini .lg-rows>section:nth-child(n+3),.lg-preview.mini .lg-rows>details:nth-child(n+4) {display:none}
+.lg-preview.mini .lg-bottom {position:static; padding:.4em 0 .75em}
+.many .lg-preview.mini .lg-shell {font-size:clamp(10px,4.2cqw,14px); height:20em}
+.many .lg-preview.mini .lg-caption:not(:has(button)) {display:none}
+.many .lg-preview.mini .lg-meter {display:none}
+.many .lg-preview.mini .lg-rows>:nth-child(n+2),.many .lg-preview.mini .lg-rows .lg-item~.lg-item {display:none}
+.many .lg-preview.mini .lg-bars {height:1em; position:static; width:100%; margin:.15em 0}
+.many .lg-preview.mini .lg-dates {margin:.4em 0}
+.many .lg-preview.mini .lg-dates button {padding:.1em 0}
+.many .lg-preview.mini .lg-bottom button {padding:.55em}
