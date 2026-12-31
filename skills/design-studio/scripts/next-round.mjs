@@ -8,23 +8,34 @@ import {createRounds,readSelection} from './rounds.mjs'
 import {loadImages,imageBrief,bindImages} from './image-first.mjs'
 import {render} from './render.mjs'
 
-const usage='node next-round.mjs [--project 폴더] (--brief [선택파일.json] | [--agent codex|claude-code] --start 출력.html | 선택파일.json [제안3개.json 출력.html])'
+const usage='node next-round.mjs [--project 폴더] (--brief [선택파일.json] | --start 출력.html | 선택파일.json [제안3개.json 출력.html])'
 const read=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''))
 const configName='design-project.json'
 const print=value=>console.log(JSON.stringify(value,null,2))
 
+// The installer records the allowed opening screen next to this script, outside user projects.
+// Repository examples and existing selection files keep their original format.
+function checkFirstRound(project){
+  const file=new URL('./first-round.txt',import.meta.url)
+  if(!existsSync(file))return
+  const format=readFileSync(file,'utf8').trim()
+  if(format==='images'){
+    if(!project.images)throw Error('전체 화면 이미지 5장이 필요합니다. imageFirst를 true로 설정하세요.')
+  }else if(format==='screens'){
+    if(project.images||project.catalog.length!==10)throw Error('코드로 만든 전체 화면 시안 10개가 필요합니다. imageFirst를 생략하세요.')
+  }else throw Error('설치한 스킬의 첫 비교 설정을 확인하세요.')
+}
+
 // Resolve only operator-selected folders or registered examples, never a path from an uploaded file.
 export async function run(args,examples=new Map()){
   const {values,positionals}=parseArgs({args,allowPositionals:true,options:{
-    project:{type:'string'},agent:{type:'string'},brief:{type:'boolean'},start:{type:'string'},help:{type:'boolean',short:'h'}
+    project:{type:'string'},brief:{type:'boolean'},start:{type:'string'},help:{type:'boolean',short:'h'}
   }})
   if(values.help){console.log(usage);return}
   const first=values.start!==undefined
   const valid=values.brief?!first&&positionals.length<=1:
     first?values.start&&positionals.length===0:[1,3].includes(positionals.length)
   if(!valid||values.project==='')throw Error(usage)
-  // New sessions declare their agent. Older workspaces and return files keep their original format.
-  if(values.agent!==undefined&&(!first||!['codex','claude-code'].includes(values.agent)))throw Error(usage)
   const [input,proposalPath,output]=positionals
   const data=input?read(input):null
   const local=values.project??(existsSync(configName)?'.':undefined)
@@ -32,10 +43,7 @@ export async function run(args,examples=new Map()){
   if(!local&&!preset)throw Error('프로젝트를 찾지 못했습니다. --project 로 검토한 프로젝트 폴더를 지정하세요.')
   const folder=resolve(local??preset.folder)
   const project=readProject(folder)
-  if(values.agent==='codex'&&!project.images)throw Error('Codex에서는 전체 화면 이미지 5장으로 시작하세요. imageFirst를 true로 설정하세요.')
-  if(values.agent==='claude-code'&&(project.images||project.catalog.length!==10)){
-    throw Error('Claude Code에서는 이미지 생성 없이 코드로 만든 전체 화면 시안 10개가 필요합니다. imageFirst를 생략하세요.')
-  }
+  if(first)checkFirstRound(project)
   const legacy=examples.get(project.id)?.legacy===true
   const order=project.axes.map(a=>a.id)
   let shortlist,assembly,evaluation
@@ -68,7 +76,7 @@ export async function run(args,examples=new Map()){
     const sources=references.mode==='reference'?references.sources.filter(s=>s.kind!=='photo'):[]
     if(!sources.length)throw Error('평가 기준을 만들려면 동작이나 원칙을 조사한 자료가 필요합니다.')
     print({projectId:project.id,title:project.title,axes:project.axes,catalog:project.catalog,sources,
-      next:'프로젝트 목적과 관찰한 근거로 design-criteria.json을 작성하세요. references/criteria.md 참고.'})
+      next:'프로젝트 목적과 관찰한 근거로 design-criteria.json을 작성하세요.'})
     return
   }
   evaluation=readCriteria(folder,project,references)

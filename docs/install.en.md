@@ -9,7 +9,7 @@ The interface and skill instructions are in Korean. This guide translates the in
 ## Before you start
 
 1. Use your local copy of this version, or select the corresponding branch on GitHub, choose **Code → Download ZIP** and extract it.
-2. Open the folder that contains `README.md`, `scripts`, and `skills` side by side. On Windows, type `powershell` in the File Explorer address bar and press Enter. On macOS or Linux, open a terminal in that folder.
+2. Open the folder that contains `README.md`, `scripts`, `skills`, and `clients` side by side. On Windows, type `powershell` in the File Explorer address bar and press Enter. On macOS or Linux, open a terminal in that folder.
 3. Check your Node.js version. The installer uses Node.js to copy the skills.
 
    ```sh
@@ -18,7 +18,7 @@ The interface and skill instructions are in Korean. This guide translates the in
 
    We recommend `v22.13.0` or later. If the command isn't available or your version is older, [install Node.js](https://nodejs.org/en/download), reopen the terminal in the same folder, and check again.
 
-Choose [Codex](#codex) or [Claude Code](#claude-code). For either tool, run the commands one at a time. The first previews the destination folders. The second copies the skills.
+Use the commands for [Codex](#codex), [Claude Code](#claude-code), or both. The first command previews the destination and the second installs the skills. Each folder gets its own version of `design-studio`. You can leave the assistant name out of your requests.
 
 ## Codex
 
@@ -29,7 +29,7 @@ node scripts/install-skills.mjs --target "$HOME/.agents/skills"
 node scripts/install-skills.mjs --target "$HOME/.agents/skills" --apply
 ```
 
-[Check the installer output](#check-the-installer-output), then open **your own project** in Codex. Type `$` in the chat box and look for `design-studio`. If the list hasn't refreshed, restart Codex. [Codex skills documentation](https://developers.openai.com/codex/skills/)
+Look for **Codex · 전체 화면 이미지 5장** (five full-screen images). [Check the installer output](#check-the-installer-output), then open **your own project** in Codex. Type `$` in the chat box and look for `design-studio`. If the list hasn't refreshed, restart Codex. [Codex skills documentation](https://developers.openai.com/codex/skills/)
 
 ## Claude Code
 
@@ -40,7 +40,20 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills"
 node scripts/install-skills.mjs --target "$HOME/.claude/skills" --apply
 ```
 
-[Check the installer output](#check-the-installer-output), then start Claude Code in **your own project**. Type `/design-studio` to check that the skill appears. [Claude Code skills documentation](https://code.claude.com/docs/en/skills)
+Look for **Claude Code · 동작 시안 10개** (ten interactive screens). [Check the installer output](#check-the-installer-output), then start Claude Code in **your own project**. Type `/design-studio` to check that the skill appears. [Claude Code skills documentation](https://code.claude.com/docs/en/skills)
+
+### If the installer reports a linked folder
+
+If you see `연결된 경로`, your skills folder points to another location. Leave the link in place and **install only in the project you want to work on**.
+
+These commands assume `my-app` and `DESIGN_PRESS` are in the same parent folder. Replace `my-app` with your project folder name. Check the preview before running the second command.
+
+```sh
+node scripts/install-skills.mjs --target "../my-app/.claude/skills"
+node scripts/install-skills.mjs --target "../my-app/.claude/skills" --apply
+```
+
+Open the project in Claude Code and type `/design-studio`. For the same issue in Codex, replace `.claude/skills` with `.agents/skills` in both commands.
 
 ## Check the installer output
 
@@ -59,7 +72,7 @@ Try the [first prompt](../README.en.md#use-it-in-your-project) in your project. 
 
 - **The terminal can't find `install-skills.mjs`.** Check whether extraction created a second folder inside the first. Run the commands from the folder where you can see `scripts/install-skills.mjs`.
 - **Installation stopped because the files differ.** Back up the existing skill folder and compare any local edits. If you want to replace it, move the old copy outside the folders your assistant scans for skills. Preview the installation again before running `--apply`.
-- **A skill appears twice.** Check for copies in both your user and project folders. Decide which copy to maintain and move the other outside the skill search path.
+- **A skill appears twice.** Check both your personal and project folders. For Codex, also check for an older copy under `~/.codex/skills`. Keep one copy active and back up other copies outside the folders your assistant scans.
 
 The installer copies the three skills to the destination you specify. Your project code stays untouched. Updates to the downloaded project won't update the installed copies automatically. The design-studio skill includes the tool for follow-up rounds. Keep the project files your assistant creates with your designs. For the chat demo, the extracted folder contains those files.
 
@@ -67,7 +80,7 @@ The installer copies the three skills to the destination you specify. Your proje
 
 If you want your assistant to follow this workflow by default, add the following text to your project's instructions. For Codex, use the project's `AGENTS.md`. The installer leaves that file alone.
 
-> Use design-studio for new screens. Start with five images in Codex. In Claude Code, always start with ten interactive designs built in code without generating images. Combine my three picks with the DESIGN_PRESS references and my links. Use design-implement when I ask to apply my choice.
+> Use design-studio to compare new screens. Base the next designs on my three picks and comments. Use design-implement when I ask you to apply the result.
 
 For research alone, call `$design-reference` in Codex or `/design-reference` in Claude Code.
 

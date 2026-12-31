@@ -19,18 +19,25 @@
 
 ## 2. 실행할 HTML 만들기
 
-새 제품의 [첫 비교 방식](../skills/design-studio/references/create.md#첫-비교-방법)은 실행 도구에 따라 정합니다. 에이전트가 `--start`에 지정한 `--agent` 값을 기준으로 코드가 후보 형식과 개수를 검사합니다. 이전 명령은 호환을 위해 이 옵션을 생략할 수 있습니다. 두 방식 모두 세 개를 고르면 다음 회차부터 항목별로 실제 화면을 비교합니다.
+설치기는 대상 폴더에 맞는 `design-studio/SKILL.md` 한 개와 첫 비교 설정을 복사합니다. 에이전트가 실행 환경을 판단할 필요가 없습니다.
+
+| 설치할 위치 | 본문 원본 | 처음 비교할 화면 |
+|---|---|---|
+| `.agents/skills` 또는 기존 `.codex/skills` | [이미지로 시작하는 스킬](../skills/design-studio/SKILL.md) | 전체 화면 이미지 5장 |
+| `.claude/skills` | [코드로 시작하는 스킬](../clients/claude-code/design-studio/SKILL.md) | 직접 써 볼 화면 10개 |
+
+설치본의 `scripts/next-round.mjs`는 `--start`를 실행할 때 같은 폴더의 `first-round.txt`를 읽어 형식과 개수를 검사합니다. 다음 회차는 선택 파일과 프로젝트 설정을 따릅니다. 아래 명령은 저장소에서 예제를 열어 볼 때 씁니다. 저장소의 실행 도구와 별도 보관용 폴더에 복사한 실행 도구는 기존 예제도 열 수 있도록 두 형식을 모두 지원합니다.
 
 Claude Code는 이미지 생성 없이 전체 화면 10개를 코드로 만듭니다. 예시로 가계부를 열어 볼 수 있습니다.
 
 ```sh
-node scripts/next-round.mjs --project examples/ledger --agent claude-code --start local/ledger-code.html
+node scripts/next-round.mjs --project examples/ledger --start local/ledger-code.html
 ```
 
 Codex는 [이미지 5장](../skills/design-studio/references/image-first.md)을 생성합니다. 아래 명령은 이미 만들어 둔 채팅 앱 이미지를 사용합니다. 둘째 명령은 세 장을 고른 뒤 받은 파일이 필요합니다.
 
 ```sh
-node scripts/next-round.mjs --project examples/image-chat --agent codex --start local/images.html
+node scripts/next-round.mjs --project examples/image-chat --start local/images.html
 node scripts/next-round.mjs --project examples/image-chat --brief local/design-selection-r1.json
 ```
 

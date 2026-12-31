@@ -31,7 +31,7 @@ def run(cli, project, *args):
 
 def gallery(page, cli, project, width, artifacts):
     output = project.parent / (project.name + ".html")
-    run(cli, project, "--agent", "codex", "--start", output)
+    run(cli, project, "--start", output)
     page.goto(output.as_uri())
     picks = page.locator("main [data-pick]")
     expect(picks).to_have_count(5)
@@ -104,7 +104,7 @@ def store_test(page, cli, folder, width, artifacts):
     images = project / "images"
     images.mkdir(parents=True)
     fixture = folder / "fixture.html"
-    run(cli, STORE, "--start", fixture)
+    run(ROOT / "scripts/next-round.mjs", STORE, "--start", fixture)
     page.goto(fixture.as_uri())
     config = read(STORE / "design-project.json")
     axes = config.pop("axes")
@@ -214,7 +214,7 @@ if __name__ == "__main__":
         artifacts.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         root = Path(temp)
-        installed = root / "installed"
+        installed = root / ".agents" / "skills"
         subprocess.run(["node", ROOT / "scripts/install-skills.mjs", "--target", installed, "--apply"],
                        check=True, capture_output=True)
         cli = installed / "design-studio/scripts/next-round.mjs"

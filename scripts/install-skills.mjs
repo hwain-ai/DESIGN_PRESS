@@ -1,5 +1,5 @@
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
@@ -56,18 +56,41 @@ function matches(root, files) {
   return visit(root) && count === files.size
 }
 
-function plan(target) {
+// Select the package once, at install time. A custom staging folder keeps the portable CLI.
+function distribution(target) {
+  if (basename(target).toLowerCase() === 'skills') {
+    switch (basename(dirname(target)).toLowerCase()) {
+      case '.claude': return { label:'Claude Code · 동작 시안 10개', firstRound:'screens' }
+      case '.agents':
+      case '.codex': return { label:'Codex · 전체 화면 이미지 5장', firstRound:'images' }
+    }
+  }
+  return { label:'사용자 지정 경로 · Codex 안내서와 기존 프로젝트용 공통 실행 도구' }
+}
+
+function plan(target, firstRound) {
   const rel = relative(source, target)
   if (parse(target).root === target || !(isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep))) {
     throw Error('파일 시스템 루트와 배포 원본 내부에는 설치할 수 없습니다.')
+  }
+  if (firstRound && stat(target)?.isSymbolicLink()) {
+    const folder = firstRound === 'images' ? '.agents/skills' : '.claude/skills'
+    throw Error(`연결된 경로에는 설치하지 않습니다. 작업할 프로젝트의 ${folder} 폴더를 지정하세요. ${target}`)
   }
   checkDirectory(target)
   const license = safeRead(join(repo, 'LICENSE'))
   return Object.entries(manifest).map(([name, extras]) => {
     const destination = join(target, name)
     const files = new Map([['LICENSE', license]])
-    for (const entry of ['SKILL.md', 'agents/openai.yaml', ...extras]) {
-      files.set(entry, safeRead(join(source, name, entry)))
+    const studio = name === 'design-studio'
+    const claude = firstRound === 'screens'
+    const guide = studio && claude ? join(repo,'clients','claude-code') : source
+    files.set('SKILL.md',safeRead(join(guide,name,'SKILL.md')))
+    if (studio && firstRound) files.set('scripts/first-round.txt',Buffer.from(firstRound+'\n'))
+    if (!claude) files.set('agents/openai.yaml',safeRead(join(source,name,'agents/openai.yaml')))
+    for (const entry of extras) {
+      if (claude && entry === 'references/image-first.md') continue
+      files.set(entry,safeRead(join(source,name,entry)))
     }
     checkDirectory(destination)
     const exists = Boolean(stat(destination))
@@ -110,7 +133,10 @@ try {
     console.log(Object.keys(manifest).join(' · ') + '\n' + usage + '\n기본 동작은 미리보기입니다.')
   } else {
     if (!values.target?.trim()) throw Error(usage)
-    const items = plan(resolve(values.target))
+    const target = resolve(values.target)
+    const {label, firstRound} = distribution(target)
+    const items = plan(target, firstRound)
+    console.log(label)
     for (const item of items) {
       if (values.apply && !item.exists) install(item)
       const status = item.exists ? '동일 · 유지' : values.apply ? '설치 완료' : '미리보기 · 새 설치'

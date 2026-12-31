@@ -89,10 +89,12 @@ def check_store(page, artifacts, width):
 
 def exercise(page, root, source, width, artifacts):
     project = shutil.copytree(source, root / "외부 제품")
-    cli = root.parent / "installed/design-studio/scripts/next-round.mjs"
+    cli = root.parent / ".claude/skills/design-studio/scripts/next-round.mjs"
 
     def run(*args):
-        return json.loads(subprocess.check_output(["node", cli, "--project", project, *args], cwd=root))
+        # The four-screen store predates the new first round. Resume it with the installed skill.
+        command = ROOT / "scripts/next-round.mjs" if source == STORE and "--start" in args else cli
+        return json.loads(subprocess.check_output(["node", command, "--project", project, *args], cwd=root))
 
     def open_round(number, *args):
         path = root / f"{source.name}-{number}.html"
@@ -117,7 +119,7 @@ def exercise(page, root, source, width, artifacts):
     is_ledger = source == LEDGER
     brief = run("--brief")
     assert brief["projectId"] == ("ledger" if is_ledger else "stationery")
-    initial = open_round(1, "--agent", "claude-code", "--start") if is_ledger else open_round(1, "--start")
+    initial = open_round(1, "--start")
     assert len(initial) == (10 if is_ledger else 4)
     picks = [0, 2, 6] if is_ledger else [1, 2, 0]
     for i in picks:
@@ -208,7 +210,7 @@ if __name__ == "__main__":
         artifacts.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         install = Path(folder)
-        subprocess.run(["node", ROOT / "scripts/install-skills.mjs", "--target", install / "installed", "--apply"],
+        subprocess.run(["node", ROOT / "scripts/install-skills.mjs", "--target", install / ".claude/skills", "--apply"],
                        check=True, capture_output=True)
         browser = pw.chromium.launch()
         for source in (LEDGER, STORE):

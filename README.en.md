@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English**
 
-**Describe a screen and pick three of five images. Your assistant turns what you like about them into three interactive designs.**
+**Describe a screen and pick three designs. Try three new versions that combine the parts you liked.**
 
 DESIGN_PRESS is an open-source **UI design tool** for Codex and Claude Code. Before changing your product code, use your browser to compare menu placement, information layout, and what happens when you click a button.
 
@@ -20,15 +20,22 @@ Trying the designs side by side makes it easier to describe what you want.
 
 ## How it works
 
-1. **Describe the screen and its purpose.** Your coding assistant uses its image generator to create five distinct full-screen concepts. If your assistant cannot generate images, you can supply five of your own.
-2. **Pick three images.** Open the comparison file, enlarge each image, and note what to keep or change. This first round is a visual comparison.
-3. **Attach the selection file to your chat.** Your assistant examines the three original images and your notes, then checks official components and examples for the behaviors each design needs.
-4. **Try three interactive designs.** DESIGN_PRESS calculates combinations from the three images you chose. Your assistant uses your feedback and the evaluation results to build three versions you can test in your browser.
+The installer sets up the first round for your assistant. You don't need to specify a format or a number of designs.
+
+| Assistant | First round | What you can try |
+|---|---|---|
+| Codex | Five full-screen images | Enlarge each image to compare layout and style. You can supply five images if generation is unavailable. |
+| Claude Code | Ten interactive screens built in code | Open menus and try controls from the start. No image generator is required. |
+
+1. **Describe the screen and its purpose.** For example, “I want to see my remaining budget and recent expenses at a glance on my phone.”
+2. **Pick three designs.** Leave a note about what to keep or change in each one.
+3. **Attach the saved selection file to the chat.** DESIGN_PRESS now calculates combinations from your three picks. Your assistant uses your comments to build three interactive designs.
+4. **Try them and pick a starting point.** Compare three versions of each part, such as a menu or input field, side by side.
 5. **Lock what you like.** Keep those parts across the next comparison and change the rest. Your product code changes only when you request implementation.
 
 ## Try the demo
 
-### Choose your three AI chat images
+### Choose three AI chat images in Codex
 
 Open this repository with your coding assistant and send the prompt below. The [sample folder](examples/image-chat) includes five generated images so you can try the first round without an image generator.
 
@@ -48,15 +55,15 @@ Open the comparison file, try A, B, and C, and choose a starting design. You can
 
 Click **Preview combination** (조합 미리보기) to try your choices together. Click **Save selection file** (선택 파일 저장) and attach `design-selection-r2.json` to the same chat for the next round.
 
-The [earlier ten-design chat demo](사용법.md) and its selection files are still supported.
+To start with interactive screens, try the [ten-design chat demo](사용법.md).
 
 ## Installation
 
-Open the folder containing `README.md`, `scripts`, and `skills` for this version of the repository. Follow the guide for your assistant.
+Open the folder containing `README.md`, `scripts`, `skills`, and `clients`. Follow the guide for your assistant. If you use both assistants, install once for each.
 
 **[Install for Codex](docs/install.en.md#codex)** · **[Install for Claude Code](docs/install.en.md#claude-code)**
 
-After installation, start a chat in **your own project folder**. Keep all five original images and the configuration files. The selection file identifies the images and contains your notes, but it does not include the images themselves.
+After installation, start a chat in **your own project folder**. Keep the files your assistant creates for later rounds. The selection file contains your choices and notes, without the original images or code.
 
 ## Use it in your project
 
@@ -87,17 +94,17 @@ Keep the existing steps for adding expenses. Make amounts easy to read on small 
 
 ## The three skills
 
-A skill gives your coding assistant instructions for a task. Use `design-studio` to generate images, research components after your selection, and compare the resulting designs.
+A skill gives your coding assistant instructions for a task. The installer puts the appropriate version of `design-studio` in each assistant’s skills folder.
 
 | Task | Codex | Claude Code |
 |---|---|---|
 | Research designs and check how the originals behave | [`$design-reference`](skills/design-reference/SKILL.md) | `/design-reference` |
-| Create designs and revise them based on your choices | [`$design-studio`](skills/design-studio/SKILL.md) | `/design-studio` |
+| Create designs and revise them based on your choices | [`$design-studio`](skills/design-studio/SKILL.md) | [`/design-studio`](clients/claude-code/design-studio/SKILL.md) |
 | Implement and verify the design you chose | [`$design-implement`](skills/design-implement/SKILL.md) | `/design-implement` |
 
 ## How designs are evaluated
 
-The five initial images are unscored. **After you choose three**, your assistant checks the [built-in design references](skills/design-reference/references/design-references.md) and any links you provide. It maps the features you want to keep to specific examples or guidelines, then decides which parts to compare for this product.
+Your assistant checks actual components and interactions in the [built-in design references](skills/design-reference/references/design-references.md) and any links you provide. It decides what to compare and how to evaluate it for your product. Codex does this after you pick three images. The initial images are unscored. Claude Code does this before building the first ten interactive screens.
 
 | Project | What to compare | What to check on screen |
 |---|---|---|
@@ -117,7 +124,7 @@ DESIGN_PRESS scores combinations against those criteria and looks for meaningful
 | Start from a design | Choose A, B, or C. You can still pick individual parts from the other two. |
 | Keep a part | Check **Lock** (고정) to keep it in all three designs in later rounds. |
 | Request a new interaction | Leave a note such as “On phones, collapse the menu so replies have more room.” |
-| Reject the whole set | Choose **None of these** (모두 별로예요) in the image gallery or **Reject all** (다 마음에 안듬) in a later round. Click **Save preferences and download** (취향 저장 및 파일 받기) and attach the file. |
+| Reject the whole set | Choose **None of these** (모두 별로예요) in the image gallery or **Reject all** (다 마음에 안듬) when comparing interactive screens. Answer the preference questions, click **Save preferences and download** (취향 저장 및 파일 받기), and attach the file. |
 
 ### Use past choices for recommendations in the earlier chat demo
 

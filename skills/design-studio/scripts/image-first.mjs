@@ -34,7 +34,6 @@ export function imageBrief(project,imageSet,shortlist){
   return {
     projectId:project.id,title:project.title,imageSet,
     selectedImages:shortlist.map(item=>({...item,file:'images/'+project.images[item.number-1].file})),
-    referenceGuides:['../design-reference/references/design-references.md','../design-reference/references/coss-prompt-kit.md','references/image-first.md','references/criteria.md'],
     next:'선택한 원본 3장을 직접 열고 선택 파일의 의견을 읽으세요. 등록된 자료에서 실제 구현을 확인한 뒤 axes, design-sources.json의 imageSet과 imageLinks, design-criteria.json을 작성하세요.'
   }
 }
