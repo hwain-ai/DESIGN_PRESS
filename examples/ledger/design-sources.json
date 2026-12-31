@@ -1,5 +1,17 @@
 {
   "mode": "reference",
+  "traits": {
+    "overview": {"summary": ["focus"], "details": ["list"]},
+    "pace": {"details": ["calendar"]},
+    "journal": {"summary": ["compact"], "history": ["timeline"], "details": ["accordion"]},
+    "week": {"summary": ["compact"], "history": ["timeline"], "details": ["calendar"]},
+    "categories": {"details": ["list"]},
+    "total": {"details": ["accordion"]},
+    "calendar": {"action": ["fixed"], "history": ["timeline"], "details": ["calendar"]},
+    "pocket": {"action": ["fixed"], "details": ["list"]},
+    "compare": {"summary": ["compact"], "history": ["timeline"], "details": ["list"]},
+    "reserve": {"action": ["fixed"], "details": ["accordion"]}
+  },
   "sources": [
     {
       "name": "Apple HIG · Typography",

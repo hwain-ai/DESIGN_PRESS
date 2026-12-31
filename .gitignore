@@ -36,6 +36,10 @@ forma-backup*.json
 /skills/design-studio/assets/*.local.html
 /Source-Chat-Studio.html
 design-press-taste/
+.design-press/
+preferences.json
+preferences.json.lock
+preferences.json.*.tmp
 taste-*.json
 design-press-taste*.json
 /Chat-App-Studio.html

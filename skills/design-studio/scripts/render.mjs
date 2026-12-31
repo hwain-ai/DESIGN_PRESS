@@ -1,6 +1,7 @@
 import {readProject,readSources,readDesignResearch} from './project.mjs'
 import {readCriteria} from './criteria.mjs'
 import {loadImages} from './image-first.mjs'
+import {featureTable,traitLabels} from './preferences.mjs'
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -63,11 +64,16 @@ export function render(folder, destination, extraScripts = [], {legacy=false,rou
     }
   }
   const visualParts=round?.round>1
+  // Only project-authored labels may appear on cards. User history stays outside the HTML.
+  if(visualParts){
+    const features=featureTable(project,sources).map(row=>row.map(cell=>cell.tags.map(id=>traitLabels[id])))
+    if(features.some(row=>row.some(cell=>cell.length)))round={...round,features}
+  }
   const js = [
     'const designSources='+json(references)+';', ...dependencies, read(shared,'icons.js'),
     ...(round?['const nextRound='+json(round)+';']:[read(shared,'taste.js'),read(shared,'sync.js'),read(shared,'explore.js')]),
     ...extraScripts.map(name=>read(folder,name)), read(folder,'example.js'),
-    ...(visualParts?[read(shared,'parts.js')]:[]),
+    ...(visualParts?[read(shared,'parts.js'),read(shared,'remember.js')]:[]),
     read(shared,round?'review.js':'studio.js')
   ].join('\n')
   const css=[read(shared,'studio.css'),read(folder,'example.css')]

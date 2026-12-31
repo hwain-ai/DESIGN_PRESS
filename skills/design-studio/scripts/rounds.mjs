@@ -19,12 +19,17 @@ function checkRound({round,reviewId}){
     typeof reviewId==='string'&&uuid.test(reviewId),'회차와 비교 식별자를 확인하세요.')
 }
 
-export function createRounds(project,mixer){
+export function createRounds(project,mixer,memory){
  const {catalog,id:projectId}=project
  const axes=project.axes.map(item=>item.id)
+ const handle=(data,variants,recordOnly)=>prepare({
+   data,variants,recordOnly,project,axes,memory,
+   mixer:mixer??createMixer({size:catalog.length,axisCount:axes.length})
+ })
  return {
    readFeedback:data=>readFeedback(data,projectId,catalog,axes),
-   prepare:(data,variants)=>prepare(data,variants,project,axes,mixer??createMixer({size:catalog.length,axisCount:axes.length}))
+   prepare:(data,variants)=>handle(data,variants,false),
+   record:data=>handle(data,undefined,true)
  }
 }
 
@@ -92,7 +97,7 @@ export function readSelection(data,{id:projectId,catalog}){
   return {shortlist,picks,notes,readNote}
 }
 
-function prepare(data,variants,project,axes,mixer){
+function prepare({data,variants,project,axes,mixer,memory,recordOnly}){
   const {shortlist,picks,notes,readNote}=readSelection(data,project)
   if(data.order!==undefined)check(JSON.stringify(data.order)===JSON.stringify(axes),'비교 항목의 순서가 변경되었습니다.')
   const {round,reviewId}=data
@@ -129,8 +134,18 @@ function prepare(data,variants,project,axes,mixer){
       rules[i].scores[source]=d.choice===null?1:2
     })
   }
+  if(recordOnly){
+    check(round>1&&memory,'비교한 세 안의 최종 선택 파일이 필요합니다.')
+    memory.capture()
+    return
+  }
   const result={round:round+1,shortlist,reviewId}
-  if(variants!==undefined)return {...result,variants:inspect(variants,false)}
+  if(variants!==undefined){
+    const verified=inspect(variants,false)
+    memory?.capture()
+    return {...result,variants:verified}
+  }
+  memory?.apply(rules,picks)
   const suggestions=mixer.generate(picks,rules,round===1)
   check(suggestions.length>=3,'고정된 항목을 유지하면 세 가지 조합을 만들 수 없습니다.')
   return {...result,suggestions}

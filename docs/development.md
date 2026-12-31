@@ -100,6 +100,26 @@ node scripts/next-round.mjs --project examples/reading-list local/design-selecti
 - 기존 예제는 저장소에서 프로젝트 설정이 없는 위치에서 실행하면 [예제 목록](../examples/round-projects.mjs)과 선택 파일의 프로젝트 ID로 원본을 찾습니다. 이전 채팅 파일도 기존 명령으로 이어서 쓸 수 있습니다.
 - 입력 파일은 데이터로만 읽습니다. 비교 HTML은 프로젝트에 포함된 자바스크립트를 실행하므로 직접 검토한 프로젝트 폴더만 지정하세요. 후보나 항목 순서를 바꾸면 이전 결과를 그대로 적용할 수 없습니다.
 
+### 프로젝트를 바꾸어도 선호하는 특징 유지하기
+
+명령은 설치된 스킬 폴더에서 실행합니다. 저장소에서 개발 중이면 아래의 `scripts/next-round.mjs`도 같은 방법으로 사용할 수 있습니다.
+
+| 목적 | 명령 |
+|---|---|
+| 누적된 선호·거절 요약과 공통 특징 목록 확인 | `node scripts/next-round.mjs --preferences` |
+| 모든 항목을 고정한 최종 선택을 새 시안 없이 기록 | `node scripts/next-round.mjs --project ./product --record-preferences ./local/design-selection-r2.json` |
+| 이번 회차만 개인화 없이 계산 | `node scripts/next-round.mjs --project ./product --no-taste ./local/design-selection-r2.json` |
+| 사용자가 요청한 경우에만 모든 프로젝트의 취향 기록 초기화 | `node scripts/next-round.mjs --forget-preferences` |
+
+`--check-sources`와 `--brief`도 사용자가 기록한 공통 특징 요약을 제공합니다. 에이전트는 첫 이미지 생성이나 화면 코드 작성 전에 이 내용을 확인합니다. 예를 들어 `airy`는 넓은 여백, `drawer`는 접이식 메뉴입니다. 프로젝트가 달라도 같은 특징에는 같은 ID를 씁니다.
+
+- 이미지 선택 후에는 `design-sources.json`의 `imageLinks[원본ID][항목ID]`에 `take`, `source`와 함께 `"traits":["drawer"]`처럼 배열을 적습니다. 코드 시안은 [가계부 예시](../examples/ledger/design-sources.json)처럼 `traits[원본ID][항목ID]`에 배열을 넣습니다.
+- 각 항목의 공통 특징이 없으면 빈 배열을 둡니다. 이 경우 같은 프로젝트에서 원본과 항목이 일치한 경우에만 다시 적용됩니다. 등록되지 않은 특징 ID는 오류로 알려 줍니다. 메모나 이미지에서 임의로 취향 이름을 추출하지 않습니다.
+- 같은 회차에 한 특징을 여러 번 선택해도 한 번만 집계합니다. 선호와 거절이 겹치면 해당 특징의 표는 상쇄됩니다. 여러 회차를 구분해서 누적하고, 같은 회차를 수정하면 저장 시각이 더 늦은 파일을 적용합니다.
+- 고정한 부분은 바꾸지 않습니다. 조합 순위에서는 이번 선택을 가장 먼저 반영합니다. 같은 조건에서는 동일 프로젝트 항목과 공통 특징에 대한 과거 점수, 디자인 기준 순으로 반영합니다. 과거 점수는 항목당 −3~+3으로 제한하고 같은 프로젝트의 일치에 두 배의 비중을 둡니다. 세 안의 차이를 확보하는 기존 비교 규칙도 유지합니다.
+
+`~/.design-press/preferences.json`은 에이전트 실행 계정의 개인 파일입니다. 프로젝트와 회차를 구분하는 해시값, 저장 시각, 특징 ID와 ±1점만 남깁니다. `DESIGN_PRESS_HOME`을 지정하면 해당 폴더에 저장합니다. 개인 경로, 원본 의견, 항목별 이력은 배포용 HTML에 넣지 않습니다. 기기를 공유한다면 사용자별로 별도 계정이나 폴더를 사용하세요.
+
 ## 4. 자동 검사 실행하기
 
 먼저 `node build.mjs`로 예제를 다시 만드세요. 아래 명령은 조합과 회차별 파일 검사, 출처 기록, 설치 및 백업 관련 테스트를 실행합니다.

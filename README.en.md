@@ -52,13 +52,13 @@ If you choose **None of these** (모두 별로예요), answer the preference que
 
 ### Compare working designs
 
-Open the new comparison file, try A, B, and C, and choose a starting design. The next two screenshots show the same comparison steps in the [interactive chat demo](사용법.md). Your own results will depend on your picks and comments.
+The next three designs combine the **first prompt, conversation history, and itinerary editor** from the five Lumi images above. Open the new comparison file, try A, B, and C, and pick a starting design.
 
-![Three chat layouts emphasizing conversation history, travel photos, and an itinerary editor](docs/images/readme-second-round.png)
+![Lumi designs for asking the first question, continuing a conversation, and editing an itinerary alongside a chat](docs/images/readme-lumi-round-2.png)
 
-For example, choose **A** (A안 선택), then open **Message box** (입력창). Compare three message boxes while keeping the rest of A intact. Expand each one to try it, choose your favorite, and leave a comment or select **Lock this part** (이 항목 고정).
+Choose **B** (B안 선택), then open **Message box** (입력창). Compare three message boxes while keeping the rest of B intact. Try typing or switching between **One line** (한 줄) and **Multiple lines** (여러 줄). Here, C’s message box is locked and A is marked **Show less** (덜 보기).
 
-![Three message boxes side by side with C selected and the rest of A unchanged](docs/images/readme-compare-inputs.png)
+![Lumi’s three message boxes. B is the base, C is locked with a positive vote, and A is marked Show less](docs/images/readme-lumi-inputs.png)
 
 Click **Preview combination** (조합 미리보기) to try your choices together. Click **Save selection file** (선택 파일 저장) and attach `design-selection-r2.json` to the same chat for the next round.
 
@@ -133,11 +133,21 @@ DESIGN_PRESS scores combinations against those criteria and looks for meaningful
 | Request a new interaction | Leave a note such as “On phones, collapse the menu so replies have more room.” |
 | Reject the whole set | Choose **None of these** (모두 별로예요) in the image gallery or **Reject all** (다 마음에 안듬) when comparing interactive screens. Answer the preference questions, click **Save preferences and download** (취향 저장 및 파일 받기), and attach the file. |
 
-### Use past choices for recommendations in the earlier chat demo
+### Carry preferences into future projects
+
+1. **Turn on Remember my preferences (내 취향에 반영) when comparing the three interactive designs.** Each part you keep or replace earns +1. Mark a part **Show less** (덜 보기) to give it −1. Turn off **Include this part** (이 항목 반영) for one-off choices.
+2. **Save the selection and attach it to your chat.** Preferences update when your assistant processes the file. Sending the same round twice counts once. A newer export of the same round replaces the previous votes.
+3. **Describe your next screen as usual.** For instance, a preference for generous spacing in a chat app can guide the first concepts for another product. Matching features also affect the order of future combinations. Your current choices and locks take priority.
+
+The initial shortlist and unselected designs earn no votes. If you reject the entire set, you can opt in to remembering specific mood, layout, and color answers.
+
+Preferences live in `~/.design-press/preferences.json` under the account running your assistant. This file stores identifiers and votes. It excludes screenshots, free-form comments, and project paths. You can ask your assistant to **show remembered preferences**, **ignore preferences this time**, or **clear all saved preferences**.
+
+### Compare parts directly in the earlier chat demo
 
 In the chat demo's first **Review and save** (선택 확인 및 저장) dialog, choose **Compare individual parts** (직접 항목별 비교). Check **Remember this choice** (취향에 반영) for each part you want to include. Click **View results** (결과 보기), check **Use for personal recommendations** (개인 취향 추천에 반영), then click **Confirm choices** (선택 확정).
 
-Repeated choices and explicit rejections affect the order and labels within that project. Exchanging selection files or leaving comments alone does not change preference scores.
+The direct comparison demo keeps its browser history separate from the cross-project preferences described above.
 
 ## Further reading
 

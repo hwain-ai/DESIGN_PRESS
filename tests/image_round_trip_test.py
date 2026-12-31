@@ -1,6 +1,7 @@
 """Offline installed-skill test. All selections and product examples here are synthetic."""
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -83,11 +84,18 @@ def gallery(page, cli, project, width, artifacts):
         page.locator("#saveFeedback").click()
         expect(page.locator("#tasteStatus")).to_contain_text("한 가지 이상")
         page.locator('[data-answer="layout"]').first.click()
+        page.locator("#rememberAnswers").check()
         page.locator("#tasteComment").fill(NOTE)
         feedback = download(page, "#saveFeedback", "design-feedback-r1.json")
         rejection = run(cli, project, feedback)
         assert rejection["next"] == "new-directions" and rejection["count"] == 5
         assert rejection["taste"]["comment"] == NOTE and "suggestions" not in rejection
+        assert rejection["preferences"]["prefer"]==[{"id":"focus","label":"주요 작업에 집중","score":1}]
+        assert not rejection["preferences"]["avoid"]
+        stored=run(cli,ROOT/"examples/ledger","--check-sources")["preferences"]
+        assert stored==rejection["preferences"] and NOTE not in str(stored)
+        subprocess.run(["node",cli,"--forget-preferences"],check=True,capture_output=True)
+        assert "preferences" not in run(cli,project,"--check-sources")
         page.keyboard.press("Escape")
         expect(page.locator("#next")).to_be_disabled()
         page.reload()
@@ -132,6 +140,7 @@ def store_test(page, cli, folder, width, artifacts):
     refs["imageSet"] = brief["imageSet"]
     refs["imageLinks"] = {
         option["id"]: {axis["id"]: {"take": option["title"] + "의 " + axis["title"],
+                                   "traits": (["grid"] if option["id"]=="grid" else ["list"]) if axis["id"]=="display" else [],
                                    "source": refs["sources"][int(axis["id"] == "amount")]["name"]}
                        for axis in axes} for option in brief["selectedImages"]
     }
@@ -143,6 +152,7 @@ def store_test(page, cli, folder, width, artifacts):
         if number == 2:
             assert len(plan["suggestions"]) == 6
             assert all(set(mix) == {0, 2, 4} for mix in plan["suggestions"])
+            assert "preferences" not in plan
         else:
             assert all(mix[1] == locked for mix in plan["suggestions"])
         variants = [{"title": f"상품 보기 {i+1}", "why": "목록과 가격 표시를 비교합니다.", "mix": mix}
@@ -175,15 +185,24 @@ def store_test(page, cli, folder, width, artifacts):
         expect(page.locator("#partHeading")).to_contain_text("판매가")
         expect(page.locator(".part-card .store.mini")).to_have_count(3)
         if number == 2:
+            expect(page.locator("#rememberTaste")).not_to_be_checked()
+            page.locator("#rememberTaste").check()
+            expect(page.locator("#rememberPart")).to_be_checked()
             page.locator('[data-part-zoom="2"]').click()
             expect(page.locator("#pop .store.live")).to_be_visible()
             page.locator("#pop .use-part").click()
             expect(page.locator('[data-axis="1"][data-use="2"]')).to_have_attribute("aria-pressed", "true")
+            avoided = next(i for i,v in enumerate(variants) if v["mix"][1]!=variants[2]["mix"][1])
+            reject = page.locator(f'[data-avoid="{avoided}"]')
+            reject.click()
+            expect(reject).to_have_attribute("aria-pressed", "true")
             page.locator('[data-lock="1"]').check()
             locked = variants[2]["mix"][1]
             page.locator('[data-feedback="1"]').fill(NOTE)
             page.locator("#partNext").click()
             expect(page.locator("#partHeading")).to_contain_text("구매 동작")
+            if page.locator("#rememberPart").is_visible():
+                page.locator("#rememberPart").uncheck()
             expect(page.locator(".part-sample .store.live")).to_have_count(3)
             page.locator('[data-sample="1"]').click()
             expect(page.locator(".part-sample details[open]")).to_have_count(6)
@@ -196,6 +215,8 @@ def store_test(page, cli, folder, width, artifacts):
             check_width(page)
             page.locator("#partPrev").click()
             page.reload()
+            expect(page.locator("#rememberTaste")).to_be_checked()
+            expect(reject).to_have_attribute("aria-pressed", "true")
             expect(page.locator('[data-lock="1"]')).to_be_checked()
             expect(page.locator('[data-feedback="1"]')).to_have_value(NOTE)
             expect(page.locator('[data-axis="1"][data-use="0"]')).to_be_disabled()
@@ -203,7 +224,26 @@ def store_test(page, cli, folder, width, artifacts):
             reply = download(page, "#export", "design-selection-r2.json")
             assert read(reply)["imageSet"] == brief["imageSet"]
             assert read(reply)["decisions"][1] == {"id":"amount","choice":2,"locked":True,"comment":NOTE}
+            assert read(reply)["learning"]["axes"][1] == {"id":"amount","include":True,"avoid":[avoided]}
+            assert not read(reply)["learning"]["axes"][2]["include"]
+            summary=run(cli,project,reply)["preferences"]
+            assert summary["rounds"]==1 and summary["projects"]==1
+            assert summary["prefer"] and summary["prefer"][0]["id"] in ("grid","list")
+            assert run(cli,ROOT/"examples/ledger","--brief")["preferences"]==summary
+            assert run(cli,project,reply)["preferences"]==summary
+            assert run(cli,project,"--preferences")["preferences"]==summary
+            assert "preferences" not in run(cli,project,"--no-taste",reply)
+            all_locked=read(reply)
+            for d in all_locked["decisions"]:
+                d["locked"]=True
+            final=folder/"all-locked.json"
+            save(final,all_locked)
+            assert run(cli,project,"--record-preferences",final)=={"preferences":summary}
+            history=(Path(os.environ["DESIGN_PRESS_HOME"])/"preferences.json").read_text(encoding="utf8")
+            assert NOTE not in history and "상품 보기" not in history
         else:
+            expect(page.locator("#rememberTaste")).to_be_checked()
+            expect(page.locator("#rememberPart")).to_be_hidden()
             expect(page.locator('[data-lock="1"]')).to_be_checked()
             page.locator("#reject").click()
             page.locator("#unsure").click()
@@ -236,6 +276,7 @@ if __name__ == "__main__":
                 errors = []
                 page.on("pageerror", lambda err: errors.append(str(err)))
                 page.on("request", lambda r: errors.append(r.url) if r.url.startswith("http") else None)
+                os.environ["DESIGN_PRESS_HOME"]=str(folder/"personal")
                 chat = shutil.copytree(ROOT / "examples/image-chat", folder / "image-chat")
                 gallery(page, cli, chat, width, artifacts)
                 if width != 1280:

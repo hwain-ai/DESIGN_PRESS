@@ -53,18 +53,18 @@ node scripts/next-round.mjs --project ./product --brief ./local/design-selection
 - 이 제품의 목적과 원본 3장에 공통으로 적용할 수 있는 비교 항목을 정한다. 기존 `design-project.json`에 `axes`만 추가하고 필요하면 `scripts`도 추가한다. 최초 다섯 항목의 순서와 ID는 보존한다. 예를 들어 `"axes":[{"id":"shelf","title":"책 배치"},{"id":"progress","title":"남은 분량"}]`처럼 정할 수 있다.
 - `design-sources.json`의 `mode`를 `reference`로 하고 조사한 `sources`에 더해 아래 두 필드를 넣는다. `imageSet`은 명령 출력에서 복사한다. `imageLinks`는 **선택한 세 ID × 모든 비교 항목**에 대해 보존할 특징 `take`와 실제 확인한 출처 `source`를 쓴다. 후자는 `sources[].name` 하나와 일치해야 한다. 사진만으로 동작의 근거를 대신할 수 없다.
 
-다음은 서재의 1·3·5번을 선택했다고 가정한 형식 예시다. 출처 이름과 특징은 실제로 확인한 내용으로 교체한다.
+다음은 서재의 1·3·5번을 선택했다고 가정한 형식 예시다. 출처 이름과 특징은 실제로 확인한 내용으로 교체한다. `traits`에는 `--preferences`로 조회한 공통 특징 ID를 적는다. 맞는 특징이 없으면 빈 배열을 쓴다.
 
 ```json
 {
   "imageSet": "명령에 표시된 식별값",
   "imageLinks": {
     "covers": {
-      "shelf": {"take":"같은 폭의 표지 두 열", "source":"조회한 그리드 예제"},
+      "shelf": {"take":"같은 폭의 표지 두 열", "source":"조회한 그리드 예제", "traits":["grid"]},
       "progress": {"take":"표지 바로 아래 읽은 비율", "source":"확인한 글자 지침"}
     },
     "reader": {
-      "shelf": {"take":"화면 중앙에 표지 한 장", "source":"조회한 그리드 예제"},
+      "shelf": {"take":"화면 중앙에 표지 한 장", "source":"조회한 그리드 예제", "traits":["focus"]},
       "progress": {"take":"제목 다음에 남은 쪽수 강조", "source":"확인한 글자 지침"}
     },
     "shelves": {

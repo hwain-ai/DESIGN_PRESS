@@ -64,6 +64,7 @@
    '<button class="btn primary" id="'+(first?'next':'export')+'">'+ic('download')+'선택 파일 저장</button></footer><p role="status" id="status"></p>'
  const pop=$('#pop')
  const samples=first?null:createPartSamples($('#partSamples'))
+ const preferences=first?null:createPreferenceControls({state,axes,variants,locks,update})
  // Decisions point to A/B/C, while each mix points to the project's original components.
  function combination(axis,trial){
    return state.decisions.map((d,i)=>variants[i===axis?trial:d.choice].mix[i])
@@ -92,11 +93,13 @@
    samples.clear()
    state.step=axis
    $('#overview').hidden=true
+   $('#parts').dataset.partId=axes[axis][0]
    $('#parts').hidden=false
    $('#partBase').textContent='기본 '+letters[state.choice]+'안 · '+variants[state.choice].title
    $('#partHeading').textContent=steps[axis].heading||axes[axis][1]+' 비교'
    $('#partCount').textContent=(axis+1)+' / '+axes.length
    $('#partOptions').innerHTML=variants.map(partCard).join('')
+   preferences.decorate(axis)
    samples.mount(example.partViews?.[axes[axis][0]],$('#partOptions'),partContext)
    document.querySelectorAll('.part-notes').forEach((el,i)=>el.hidden=i!==axis)
    $('#partPrev').disabled=axis===0
@@ -152,6 +155,7 @@
        b.disabled=item.locked
      })
    }
+   preferences.refresh()
    document.querySelectorAll('.part-notes [data-lock]').forEach((b,i)=>{
      b.checked=state.decisions[i].locked
      b.disabled=state.decisions[i].choice===null
@@ -202,7 +206,7 @@
    }else if(b.id==='reject'||b.id==='rejectAll'){
      const fixed=state.decisions.flatMap((d,i)=>d.locked?[{id:d.id,source:variants[d.choice].mix[i]}]:[])
      const rejected=first?catalog:variants.map((v,i)=>({id:letters[i],title:v.title,mix:v.mix}))
-     askTaste({projectId,imageSet:roundProject.imageSet,round,reviewId,rejected,fixed,previous:state.tasteFeedback,persist:taste=>{
+     askTaste({projectId,imageSet:roundProject.imageSet,round,reviewId,rejected,fixed,learnable:true,previous:state.tasteFeedback,persist:taste=>{
        state.tasteFeedback=taste
        state.choice=null;state.picks=[];state.rejected=true
        state.decisions.forEach(d=>{if(!d.locked)d.choice=null})
@@ -239,7 +243,7 @@
        result.shortlist=state.picks.map(i=>({...catalog[i],number:i+1,comment:state.notes[i]}))
      }else{
        Object.assign(result,{shortlist,choice:state.choice,previous:variants.map((v,i)=>({...v,comment:state.notes[i]})),
-         decisions:state.decisions})
+         decisions:state.decisions,learning:preferences.selection()})
      }
      const link=document.createElement('a')
      link.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))

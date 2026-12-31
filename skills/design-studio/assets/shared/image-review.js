@@ -114,7 +114,7 @@
    if(button.hasAttribute('data-pick'))toggle(+button.dataset.pick)
    if(button.id==='next')download()
    if(button.id==='rejectAll'){
-     askTaste({projectId,imageSet,round:1,reviewId:state.reviewId,rejected:catalog,fixed:[],previous:state.tasteFeedback,persist:taste=>{
+     askTaste({projectId,imageSet,round:1,reviewId:state.reviewId,rejected:catalog,fixed:[],learnable:true,previous:state.tasteFeedback,persist:taste=>{
        state.tasteFeedback=taste
        state.picks=[]
        persist()
