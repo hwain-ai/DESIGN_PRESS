@@ -8,7 +8,7 @@ import tempfile
 
 from playwright.sync_api import expect, sync_playwright
 
-from round_trip_test import download
+from round_trip_test import download, part_previews
 from studio_test import check_width
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -162,7 +162,20 @@ def exercise(page, root, source, width, artifacts):
     axis = 3 if is_ledger else 2
     locked = variants[2]["mix"][axis]
     page.locator('[data-pick="2"]').click()
-    page.locator("#parts summary").click()
+    expect(page.locator('#parts button[data-step]')).to_have_count(len(plan["order"]))
+    if is_ledger:
+        # The first three fields are identical. Start on the one that actually differs.
+        expect(page.locator(f'[data-step="{axis}"]')).to_have_attribute('aria-current', 'step')
+    page.locator(f'button[data-step="{axis}"]').click()
+    previews = part_previews(page, ".lg-preview.mini" if is_ledger else ".store.mini")
+    if is_ledger:
+        expect(previews.nth(0).locator(".lg-item").first).to_be_visible()
+        expect(previews.nth(1).locator("summary .lg-date").first).to_be_visible()
+        expect(previews.nth(2).locator(".lg-dates")).to_be_visible()
+    else:
+        expect(previews.nth(0).locator("[data-buy]").first).to_be_visible()
+        expect(previews.nth(2).locator("details [data-buy]")).to_have_count(2)
+    check_width(page)
     page.locator(f'[data-lock="{axis}"]').check()
     page.locator(f'[data-feedback="{axis}"]').fill(PRIVATE)
     reply = download(page, "#export", "design-selection-r2.json")

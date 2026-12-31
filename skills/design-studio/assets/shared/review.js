@@ -46,23 +46,66 @@
    '<div class="round-scene"><div inert>'+screen(v.mix,false)+'</div><button data-zoom="'+i+'" aria-label="'+number(i)+'안 확대">'+ic('expand')+'</button></div>'+
    (v.why?'<p>'+esc(v.why)+'</p>':'')+'<label>'+number(i)+'안 의견<textarea data-note="'+i+'" maxlength="900" placeholder="가져오거나 바꿀 부분" rows="2">'+esc(state.notes[i])+'</textarea></label>'+
    '<button class="btn white" data-pick="'+i+'"></button></article>'
- const row=([id,label],axis)=>{
-   const item=state.decisions[axis]
-   return '<div class="part"><strong>'+esc(label)+'</strong><div>'+letters.map((l,i)=>
-     '<button data-axis="'+axis+'" data-use="'+i+'" aria-label="'+esc(label)+' '+l+'안">'+l+'</button>').join('')+
-     '</div><input type="text" maxlength="900" data-feedback="'+axis+'" aria-label="'+esc(label)+' 의견" value="'+esc(item.comment)+'" placeholder="'+esc(label)+'에 대한 의견">'+
-     '<label><input type="checkbox" data-lock="'+axis+'">고정</label></div>'
- }
- const intro=first?'마음에 드는 세 안을 담고 의견을 남겨 주세요.':'한 안을 기본으로 고른 뒤, 원하는 부분만 다른 안에서 가져올 수 있습니다.'
- $('main').innerHTML='<div class="round-heading"><h1>'+round+'차 시안을 골라 주세요</h1><p>'+intro+'</p></div>'+
-   '<section class="proposals'+(first&&catalog.length>6?' many':'')+'">'+variants.map(card).join('')+'</section>'+
-   (first?'':'<details id="parts"><summary>항목별로 바꾸기 · 의견과 고정</summary>'+axes.map(row).join('')+'</details>')+
+ const partControls=([,label],i)=>'<div class="part-notes" hidden><label>'+esc(label)+' 의견'+
+   '<input type="text" maxlength="900" data-feedback="'+i+'" value="'+esc(state.decisions[i].comment)+'" placeholder="유지하거나 바꾸고 싶은 점"></label>'+
+   '<label><input type="checkbox" data-lock="'+i+'">이 항목 고정</label></div>'
+ const intro=first?'마음에 드는 세 안을 담고 의견을 남겨 주세요.':'기본안을 고르면 항목별로 세 가지 모습을 비교하고 원하는 부분을 바꿀 수 있습니다.'
+ $('main').innerHTML='<div id="overview"><div class="round-heading"><h1>'+round+'차 시안을 골라 주세요</h1><p>'+intro+'</p></div>'+
+   '<section class="proposals'+(first&&catalog.length>6?' many':'')+'">'+variants.map(card).join('')+'</section></div>'+
+   (first?'':'<section id="parts" hidden aria-labelledby="partHeading">'+
+     '<div class="part-bar"><button id="backToPlans" class="btn link">'+ic('left')+'세 시안 다시 보기</button><strong id="partBase"></strong></div>'+
+     '<nav aria-label="비교 항목">'+axes.map(([,label],i)=>'<button data-step="'+i+'">'+esc(label)+'<span></span></button>').join('')+'</nav>'+
+     '<div class="part-heading"><h1 id="partHeading" tabindex="-1"></h1><span id="partCount"></span></div>'+
+     '<p id="partHint"></p><div id="partOptions"></div>'+axes.map(partControls).join('')+
+     '<div class="part-actions"><button class="btn white" id="partPrev">'+ic('left')+'이전 항목</button><button class="btn white" id="partNext">다음 항목'+ic('right')+'</button></div></section>')+
    '<label class="more-notes">다음 시안에 바라는 점<textarea id="comment" rows="2" maxlength="1200" placeholder="유지할 부분이나 새로 시도해 볼 점">'+esc(state.comment)+'</textarea></label>'+
    '<footer class="row"><button id="'+(first?'rejectAll':'reject')+'" class="btn white">다 마음에 안듬</button><span class="grow"></span>'+
    (first?'<span id="pickCount"></span>':'<button id="previewMix" class="btn white">조합 미리보기</button>')+
    '<button class="btn primary" id="'+(first?'next':'export')+'">'+ic('download')+'선택 파일 저장</button></footer><p role="status" id="status"></p>'
  const pop=$('#pop')
- example.afterRender?.($('main'),first)
+ // Decisions point to A/B/C, while each mix points to the project's original components.
+ function combination(axis,trial){
+   return state.decisions.map((d,i)=>variants[i===axis?trial:d.choice].mix[i])
+ }
+ const differs=axis=>variants.some(v=>v.mix[axis]!==variants[0].mix[axis])
+ function partCard(v,i){
+   const axis=state.step, mix=combination(axis,i), source=mix[axis]
+   const opt=steps[axis].options[source], label=axes[axis][1]
+   const detail=opt.description||opt.title||'원본 시안 · '+catalog[source].title
+   const same=variants.findIndex(other=>other.mix[axis]===source)
+   const visual=example.partPreview?example.partPreview(mix,axis):screen(mix,false)
+   return '<article class="part-card"><div class="part-title"><b>'+letters[i]+'</b><strong>'+esc(v.title)+'</strong>'+
+     '<button data-part-zoom="'+i+'" title="전체 화면에서 보기" aria-label="'+letters[i]+'안 '+esc(label)+' 전체 화면에서 보기">'+ic('expand')+'</button></div>'+
+     '<div class="part-preview" inert><div>'+visual+'</div></div>'+
+     '<button class="part-use" data-axis="'+axis+'" data-use="'+i+'" aria-label="'+esc(label)+' '+letters[i]+'안 · '+esc(detail)+'">'+
+     '<span>'+esc(detail)+(same<i?' <small>('+letters[same]+'안과 같음)</small>':'')+'</span><b></b></button></article>'
+ }
+ function showStep(axis,focus=true){
+   state.step=axis
+   $('#overview').hidden=true
+   $('#parts').hidden=false
+   $('#partBase').textContent='기본 '+letters[state.choice]+'안 · '+variants[state.choice].title
+   $('#partHeading').textContent=steps[axis].heading||axes[axis][1]+' 비교'
+   $('#partCount').textContent=(axis+1)+' / '+axes.length
+   $('#partOptions').innerHTML=variants.map(partCard).join('')
+   document.querySelectorAll('.part-notes').forEach((el,i)=>el.hidden=i!==axis)
+   $('#partPrev').disabled=axis===0
+   $('#partNext').disabled=axis===axes.length-1
+   example.afterRender?.($('#parts'),false)
+   update(focus)
+   if(focus){
+     $('#partHeading').focus({preventScroll:true})
+     window.scrollTo(0,0)
+   }
+ }
+ function showOverview(){
+   $('#overview').hidden=false
+   if(!first){
+     $('#parts').hidden=true
+     $('#partOptions').replaceChildren()
+   }
+   example.afterRender?.($('#overview'),first)
+ }
  function update(save=true){
    if(save&&local)try{localStorage.setItem(key,JSON.stringify(state))}catch{local=false}
    $('#progress').textContent=local?'이 브라우저에서 이어서 작업 가능':'저장 공간을 확인하세요. 파일 저장은 가능합니다.'
@@ -71,7 +114,7 @@
      const on=first?state.picks.includes(i):i===state.choice
      b.setAttribute('aria-pressed',String(on))
      b.closest('article').classList.toggle('picked',on)
-     b.textContent=first?(on?'✓ 담음':'+ 담기'):letters[i]+(on?'안 선택됨':'안 선택')
+     b.textContent=first?(on?'✓ 담음':'+ 담기'):letters[i]+(on?'안 비교 계속':'안 선택')
      b.disabled=first&&!on&&state.picks.length===3
      if(first)b.previousElementSibling.hidden=!on
    })
@@ -80,12 +123,25 @@
      $('#next').disabled=state.picks.length!==3
      return
    }
-   document.querySelectorAll('[data-axis]').forEach(b=>{
-     const item=state.decisions[+b.dataset.axis]
-     b.setAttribute('aria-pressed',String(+b.dataset.use===item.choice))
-     b.disabled=item.locked
-   })
-   document.querySelectorAll('[data-lock]').forEach((b,i)=>{
+   if(!$('#parts').hidden){
+     const item=state.decisions[state.step]
+     $('#partHint').textContent=item.locked?'선택을 바꾸려면 ‘이 항목 고정’을 해제하세요.':
+       !differs(state.step)?'세 안이 같은 요소를 씁니다. 원하는 변화가 있으면 의견을 남겨 주세요.':
+       '카드를 눌러 선택하세요. 확대하면 이 항목만 바꾼 전체 화면을 볼 수 있습니다.'
+     document.querySelectorAll('#parts>nav [data-step]').forEach((b,i)=>{
+       const d=state.decisions[i]
+       b.setAttribute('aria-current',i===state.step?'step':'false')
+       b.querySelector('span').innerHTML=letters[d.choice]+(d.locked?ic('lock',13):'')
+     })
+     document.querySelectorAll('.part-use').forEach(b=>{
+       const on=+b.dataset.use===item.choice
+       b.setAttribute('aria-pressed',String(on))
+       b.closest('.part-card').classList.toggle('picked',on)
+       b.querySelector('b').innerHTML=on?ic(item.locked?'lock':'check',16)+(item.locked?'고정됨':'선택됨'):'선택'
+       b.disabled=item.locked
+     })
+   }
+   document.querySelectorAll('.part-notes [data-lock]').forEach((b,i)=>{
      b.checked=state.decisions[i].locked
      b.disabled=state.decisions[i].choice===null
    })
@@ -104,7 +160,18 @@
  $('main').onclick=e=>{
    const b=e.target.closest('button')
    if(!b)return
-   if(b.hasAttribute('data-zoom')){
+   if(b.id==='backToPlans'){
+     showOverview()
+     $('[data-pick="'+state.choice+'"]').focus({preventScroll:true})
+     window.scrollTo(0,0)
+   }else if(b.hasAttribute('data-step')){
+     showStep(+b.dataset.step)
+   }else if(b.id==='partNext'||b.id==='partPrev'){
+     showStep(state.step+(b.id==='partNext'?1:-1))
+   }else if(b.hasAttribute('data-part-zoom')){
+     const i=+b.dataset.partZoom
+     preview(combination(state.step,i),letters[i]+'안의 '+axes[state.step][1]+' 적용')
+   }else if(b.hasAttribute('data-zoom')){
      const v=variants[+b.dataset.zoom]
      preview(v.mix,v.title)
    }else if(b.id==='reject'||b.id==='rejectAll'){
@@ -114,6 +181,7 @@
        state.tasteFeedback=taste
        state.choice=null;state.picks=[];state.rejected=true
        state.decisions.forEach(d=>{if(!d.locked)d.choice=null})
+       showOverview()
        update()
        return local
      }})
@@ -131,14 +199,15 @@
      state.choice=choice
      state.rejected=false
      if(choice!==old)state.decisions.forEach(d=>{if(!d.locked)d.choice=choice})
-     update()
+     const start=state.decisions.findIndex((d,i)=>!d.locked&&differs(i))
+     showStep(choice===old?state.step:Math.max(0,start))
    }else if(b.hasAttribute('data-axis')){
      if(state.choice===null){$('#status').textContent='먼저 기본 시안을 하나 선택하세요.';return}
      const item=state.decisions[+b.dataset.axis]
      if(!item.locked)item.choice=+b.dataset.use
      update()
    }else if(b.id==='previewMix'){
-     preview(state.decisions.map((d,i)=>variants[d.choice].mix[i]),'선택한 조합')
+     preview(combination(),'선택한 조합')
    }else if(b.id==='export'||b.id==='next'){
      const result={format:'design-press-selection-v1',projectId,round,reviewId,order,comment:state.comment}
      if(first){
@@ -163,5 +232,10 @@
    else return
    update()
  }
- update(false)
+ if(!first&&state.choice!==null&&state.decisions.every(d=>d.choice!==null)){
+   showStep(Number.isInteger(state.step)&&axes[state.step]?state.step:0,false)
+ }else{
+   showOverview()
+   update(false)
+ }
 })()

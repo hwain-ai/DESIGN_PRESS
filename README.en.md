@@ -47,7 +47,11 @@ Open the **new HTML file** your assistant returns. In the example below, A keeps
 
 ![Three AI chat options with a conversation list, a photo layout, and a side-by-side itinerary editor](docs/images/readme-second-round.png)
 
-Click **Choose A** (A안 선택) and expand **Customize, comment, and lock** (항목별로 바꾸기 · 의견과 고정). Choose **C** in the **Message box** (입력창) row. Click **Preview combination** (조합 미리보기) to see A's menu with C's message box. For another round, click **Save selection file** (선택 파일 저장) and attach `design-selection-r2.json` to the same chat.
+Click **Choose A** (A안 선택) to start comparing individual parts. Click **Message box** (입력창) to see the three designs side by side. Select C’s message box, then click **Preview combination** (조합 미리보기) to try it with A’s menu.
+
+![Three message boxes side by side with C’s attachment and web search controls selected for layout A](docs/images/readme-compare-inputs.png)
+
+Click **Next** (다음 항목) to go through the parts in order, or jump to any part at the top. Leave a comment and use **Lock this part** (이 항목 고정) to keep a choice in the next round. Click **Save selection file** (선택 파일 저장) and attach `design-selection-r2.json` to the same chat for another round.
 
 ## Installation
 

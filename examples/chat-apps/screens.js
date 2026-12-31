@@ -108,18 +108,21 @@ const appScreens=(()=>{
  function thumbnail(mix){
    return '<div class="l-scene" aria-hidden="true" inert><div class="l-scaled">'+frame(mix)+'</div></div>'
  }
+ function partPreview(mix,axis){
+   const [layout,nav,tone,font,answer,input]=mix
+   const detail=(classes,content)=>'<div class="l-detail'+surface(layout)+' '+classes+'" style="'+style(tone)+'">'+content+'</div>'
+   switch(axis){
+     case 0:return thumbnail(mix)
+     case 1:return detail('nav-'+nav,[1,5,6].includes(nav)?top(nav,layout):side(nav))
+     case 2:return '<div class="l-swatch">'+themes[tone].slice(0,5).map((col,i)=>'<span><i style="background:'+col+'"></i><b>'+['배경','패널','본문','강조','선택'][i]+'</b>'+col.toUpperCase()+'</span>').join('')+'</div>'
+     case 3:return detail('type-'+font,'<div class="l-answer"><h2>제주, 이틀의 기록</h2><p>바다에서 숲으로 걸어요.<br>여행은 월정리에서 시작해요.</p></div>')
+     case 4:return detail('l-fragment reply-'+answer+' type-'+font,body(answer))
+     case 5:return detail('input-'+input,writer(input))
+   }
+ }
  function preview(n,idx){
    const mix=Array(6).fill(n)
-   const detail='<div class="l-detail'+surface(n)+' '
-   const focus=[
-    '', detail+'nav-'+n+'" style="'+style(n)+'">'+([1,5,6].includes(n)?top(n,n):side(n))+'</div>',
-    '<div class="l-swatch">'+themes[n].slice(0,5).map(col=>'<span><i style="background:'+col+'"></i>'+col.toUpperCase()+'</span>').join('')+'</div>',
-    detail+'type-'+n+'" style="'+style(n)+'"><div class="l-answer"><h2>제주, 이틀의 기록</h2><p>바다에서 숲으로 걸어요.<br>여행은 월정리에서 시작해요.</p></div></div>',
-    detail+'l-fragment reply-'+n+' type-'+n+'" style="'+style(n)+'">'+body(n)+'</div>',
-    detail+'input-'+n+'" style="'+style(n)+'">'+writer(n)+'</div>'
-   ][idx]
-   return thumbnail(mix)+
-     (focus?'<div class="l-focus" aria-hidden="true" inert>'+focus+'</div>':'')
+   return thumbnail(mix)+(idx>0?'<div class="l-focus" aria-hidden="true" inert>'+partPreview(mix,idx)+'</div>':'')
  }
  function live(mix){
    return '<div class="l-big live" data-live-app data-mix="'+mix.join(',')+'">'+frame(mix)+'</div>'
@@ -134,7 +137,7 @@ const appScreens=(()=>{
    observer?.disconnect()
    observer=new ResizeObserver(entries=>{for(const {target,contentRect} of entries)target.firstElementChild.style.transform='scale('+contentRect.width/1000+')'})
    root.querySelectorAll('.l-scene').forEach(tile=>observer.observe(tile))
-   root.querySelectorAll('.l-coss').forEach(mountCoss)
+   root.querySelectorAll('.l-coss:not([srcdoc])').forEach(mountCoss)
  }
  function connect(root){
    const box=root.querySelector('.lumi')
@@ -251,5 +254,5 @@ const appScreens=(()=>{
    }
    return ()=>clearTimeout(ticker)
  }
- return {preview,thumbnail,live,mount,connect}
+ return {preview,partPreview,thumbnail,live,mount,connect}
 })()

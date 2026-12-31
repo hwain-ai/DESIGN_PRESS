@@ -7,7 +7,7 @@ import tempfile
 
 from playwright.sync_api import expect, sync_playwright
 
-from round_trip_test import BUILD, download
+from round_trip_test import BUILD, download, part_previews
 from studio_test import check_width
 
 BOOKS = BUILD.parents[1] / "examples" / "reading-list"
@@ -104,15 +104,24 @@ def review(page, folder):
     page.keyboard.press("Escape")
 
     picks.nth(1).click()
-    page.locator("#parts summary").click()
+    expect(page.locator('#parts button[data-step]')).to_have_count(len(AXES))
+    part_previews(page, '.books.mini')
+    page.locator('button[data-step="1"]').click()
+    # Two axes only. Keep B's shelf fixed while comparing real book covers.
+    previews = part_previews(page, f'.books.mini .book-layout-{mixes[1][0]}')
+    colors = previews.locator('.books.mini').evaluate_all(
+        "nodes => nodes.map(node => node.style.getPropertyValue('--paper0'))")
+    assert all(colors) and len(set(colors)) == len({m[1] for m in mixes[:3]})
     page.locator('[data-axis="1"][data-use="2"]').click()
     lock = page.locator('[data-lock="1"]')
     lock.check()
     page.locator('[data-feedback="1"]').fill(PRIVATE)
     page.reload()
     expect(lock).to_be_checked()
+    expect(page.locator('[data-feedback="1"]')).to_have_value(PRIVATE)
     page.locator("#previewMix").click()
     expect(live.locator(f".book-layout-{mixes[1][0]}")).to_be_visible()
+    assert live.evaluate("node => node.style.getPropertyValue('--paper0')") == colors[2]
     page.keyboard.press("Escape")
     second_file = download(page, "#export", "design-selection-r2.json")
     reply = json.loads(second_file.read_bytes())
