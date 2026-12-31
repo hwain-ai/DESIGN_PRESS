@@ -31,5 +31,15 @@ const example=(()=>{
     root.addEventListener('click',onClick)
     return ()=>root.removeEventListener('click',onClick)
   }
-  return {id:'stationery',steps,render,connect}
+  const partViews={buy:{
+    title:option=>option.title,
+    prompt:'상품의 상세 정보와 담기 버튼을 비교하세요.',
+    samples:['목록만','상세 정보 펼치기'],
+    mount(host,{mix,sample}){
+      host.innerHTML=render(mix.map((n,i)=>steps[i].options[n]),-1,true)
+      for(const details of host.querySelectorAll('details'))details.open=sample===1
+      return connect(host)
+    }
+  }}
+  return {id:'stationery',steps,render,connect,partViews}
 })();

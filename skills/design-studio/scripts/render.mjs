@@ -60,15 +60,18 @@ export function render(folder, destination, extraScripts = [], {legacy=false,rou
       dependencies.push('const '+name+'='+JSON.stringify(read(folder,'chat-vendor/dist/'+file)).replaceAll('<','\\u003c')+';')
     }
   }
+  const visualParts=!!(project?.images&&round?.round>1)
   const js = [
     'const designSources='+json(references)+';', ...dependencies, read(shared,'icons.js'),
     ...(round?['const nextRound='+json(round)+';']:[read(shared,'taste.js'),read(shared,'sync.js'),read(shared,'explore.js')]),
     ...extraScripts.map(name=>read(folder,name)), read(folder,'example.js'),
+    ...(visualParts?[read(shared,'parts.js')]:[]),
     read(shared,round?'review.js':'studio.js')
   ].join('\n')
   const css=[read(shared,'studio.css'),read(folder,'example.css')]
   if(withFeedback)css.push(read(shared,'feedback.css'))
   if(round)css.push(read(shared,'review.css'))
+  if(visualParts)css.push(read(shared,'parts.css'))
   writeHTML(destination,js,css)
 }
 

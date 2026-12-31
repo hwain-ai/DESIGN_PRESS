@@ -44,7 +44,9 @@ If you choose **None of these** (모두 별로예요), answer the preference que
 
 ### Compare working designs
 
-Open your assistant's new comparison file, try A, B, and C, and select one. Expand **Customize, comment, and lock** (항목별로 바꾸기 · 의견과 고정) to bring in parts of the others. Click **Preview combination** (조합 미리보기). To continue, attach `design-selection-r2.json` to the same chat.
+Open the comparison file, try A, B, and C, and choose a starting design. You can then **compare three versions of each part side by side**. For example, try the same message in all three input boxes and choose the one you like. Leave a note for each part and lock what you want to keep.
+
+Click **Preview combination** (조합 미리보기) to try your choices together. Click **Save selection file** (선택 파일 저장) and attach `design-selection-r2.json` to the same chat for the next round.
 
 The [earlier ten-design chat demo](사용법.md) and its selection files are still supported.
 
