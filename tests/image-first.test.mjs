@@ -34,6 +34,18 @@ function setup(t){
   return {dir,run,save,config,load,selection,choice}
 }
 
+test('new Codex and Claude Code reviews enforce different starting material',t=>{
+  const {run,config}=setup(t)
+  const codex=run('--agent','codex','--start','five.html')
+  assert.equal(codex.status,0,codex.stderr)
+  assert.match(run('--agent','claude-code','--start','wrong.html').stderr,/Claude Code.*10/)
+  assert.notEqual(run('--agent','unknown','--start','wrong.html').status,0)
+  assert.notEqual(run('--agent','claude-code','--brief','pick.json').status,0)
+  config({imageFirst:false,axes:[{id:'layout',title:'Layout'}]})
+  assert.match(run('--agent','codex','--start','wrong.html').stderr,/Codex.*5/)
+  assert.match(run('--agent','claude-code','--start','wrong.html').stderr,/Claude Code.*10/)
+})
+
 test('the first page needs only five real images and a manifest, even with stale product files',t=>{
   const {dir,run,config}=setup(t)
   config({scripts:['unavailable.js'],title:'Demo </script><script>alert(9)</script>'})

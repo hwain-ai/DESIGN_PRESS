@@ -19,18 +19,11 @@
 .proposal>label textarea,.more-notes textarea{padding:8px 10px;margin-top:5px;font-size:14px;font-weight:400}
 .follow-up main [aria-pressed=true]{background:#255ddb;color:white;border-color:#255ddb}
 .follow-up main #reject[aria-pressed=true]{color:#a23030;background:#fff0ef;border-color:#ca6555}
-#parts,.more-notes{padding:13px 17px;margin-top:15px}
-#parts summary{font-size:15px}
-.part{margin-top:12px;display:grid;align-items:center;grid-template-columns:95px 127px 1fr 65px;gap:10px;font-size:14px}
-.part button{height:33px;width:37px;border-radius:7px;border:1px solid var(--line);margin-right:4px}
-.part input[type=text]{padding:8px 10px;border:1px solid var(--line);border-radius:7px;min-width:0}
-.part label{display:flex;gap:5px;align-items:center}
+.more-notes{padding:13px 17px;margin-top:15px}
 .follow-up footer.row{margin-top:14px;padding-block:10px}
 #status:not(:empty){font-size:14px;color:#1547ad;margin:5px 0 14px}
 @media(max-width:870px){
  .proposals{grid-template-columns:1fr}
- .part{grid-template-columns:1fr 125px 58px}
- .part input[type=text]{grid-row:2;grid-column:1/-1}
  .follow-up #progress{font-size:11px}
  .follow-up footer.row{flex-wrap:wrap;gap:5px}
  .follow-up footer.row .btn{font-size:12px;padding:0 8px}

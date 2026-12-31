@@ -117,7 +117,7 @@ def exercise(page, root, source, width, artifacts):
     is_ledger = source == LEDGER
     brief = run("--brief")
     assert brief["projectId"] == ("ledger" if is_ledger else "stationery")
-    initial = open_round(1, "--start")
+    initial = open_round(1, "--agent", "claude-code", "--start") if is_ledger else open_round(1, "--start")
     assert len(initial) == (10 if is_ledger else 4)
     picks = [0, 2, 6] if is_ledger else [1, 2, 0]
     for i in picks:
@@ -162,7 +162,10 @@ def exercise(page, root, source, width, artifacts):
     axis = 3 if is_ledger else 2
     locked = variants[2]["mix"][axis]
     page.locator('[data-pick="2"]').click()
-    page.locator("#parts summary").click()
+    expect(page.locator(".part-card")).to_have_count(3)
+    page.locator(f'[data-part-step="{axis}"]').click()
+    expect(page.locator(".part-sample")).to_have_count(3)
+    check_width(page)
     page.locator(f'[data-lock="{axis}"]').check()
     page.locator(f'[data-feedback="{axis}"]').fill(PRIVATE)
     reply = download(page, "#export", "design-selection-r2.json")
@@ -177,7 +180,10 @@ def exercise(page, root, source, width, artifacts):
     proposal.write_text(json.dumps(variants, ensure_ascii=False), encoding="utf8")
     third = open_round(3, reply, proposal)
     assert all(r["mix"][axis] == locked for r in third)
+    page.locator('[data-pick="0"]').click()
+    page.locator(f'[data-part-step="{axis}"]').click()
     expect(page.locator(f'[data-lock="{axis}"]')).to_be_checked()
+    page.locator("#toOverview").click()
     if not is_ledger:
         page.locator("[data-zoom]").first.click()
         item = page.locator(".store.live article").nth(1)

@@ -60,7 +60,7 @@ export function render(folder, destination, extraScripts = [], {legacy=false,rou
       dependencies.push('const '+name+'='+JSON.stringify(read(folder,'chat-vendor/dist/'+file)).replaceAll('<','\\u003c')+';')
     }
   }
-  const visualParts=!!(project?.images&&round?.round>1)
+  const visualParts=round?.round>1
   const js = [
     'const designSources='+json(references)+';', ...dependencies, read(shared,'icons.js'),
     ...(round?['const nextRound='+json(round)+';']:[read(shared,'taste.js'),read(shared,'sync.js'),read(shared,'explore.js')]),

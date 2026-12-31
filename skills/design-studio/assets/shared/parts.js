@@ -39,7 +39,7 @@ function createPartReview({axes,steps,variants,letters,state,screen,preview,upda
    const item=state.decisions[current]
    const bindings=variants.map((v,i)=>{
      const option=steps[current].options[v.mix[current]]
-     const title=view?.title?.(option)??v.title
+     const title=view?.title?.(option)??option.description??v.title
      return {id,index:current,option,title,letter:letters[i],mix:selectedMix(current,i)}
    })
    const cards=bindings.map(({letter,title},i)=>
@@ -79,10 +79,12 @@ function createPartReview({axes,steps,variants,letters,state,screen,preview,upda
          const cleanup=view.mount(target,context)
          if(typeof cleanup==='function')dispose.push(cleanup)
        }else{
-         target.innerHTML='<div class="part-screen" inert>'+screen(context.mix,false)+'</div>'
+         const visual=example.partPreview?.(context.mix,current)??screen(context.mix,false)
+         target.innerHTML='<div class="part-screen" inert>'+visual+'</div>'
          target.onclick=()=>host.querySelector('[data-expand-part="'+i+'"]').click()
        }
      })
+     if(!view?.mount)example.afterRender?.(host,false)
    }
    host.querySelectorAll('[data-sample]').forEach((b,i)=>b.onclick=()=>{
      if(sample===i)return
@@ -103,7 +105,10 @@ function createPartReview({axes,steps,variants,letters,state,screen,preview,upda
      next.hidden=index<0||index===axes.length-1
      if(!next.hidden)next.innerHTML='다음 · '+esc(axes[index+1][1])+ic('right',16)
      $('#export').className=next.hidden?'btn primary':'btn white'
-     if(index<0)host.replaceChildren()
+     if(index<0){
+       host.replaceChildren()
+       if(!example.partViews)example.afterRender?.($('main'),false)
+     }
      else draw()
    }
    if(index<0)return

@@ -31,7 +31,7 @@ def run(cli, project, *args):
 
 def gallery(page, cli, project, width, artifacts):
     output = project.parent / (project.name + ".html")
-    run(cli, project, "--start", output)
+    run(cli, project, "--agent", "codex", "--start", output)
     page.goto(output.as_uri())
     picks = page.locator("main [data-pick]")
     expect(picks).to_have_count(5)

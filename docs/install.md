@@ -52,7 +52,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --apply
 
 프로젝트에서 AI가 읽는 작업 지침에 아래 문장을 추가할 수 있습니다. Codex에서는 프로젝트의 `AGENTS.md`를 사용합니다. 설치 도구가 이 파일을 수정하지는 않습니다.
 
-> 새 앱이나 웹 화면을 비교할 때 design-studio로 이미지 5장을 먼저 보여 주세요. 제가 고른 3장과 DESIGN_PRESS에 등록된 자료, 제가 준 링크를 바탕으로 동작 시안을 만들어 주세요. 제품에 적용을 요청하면 design-implement를 사용해 주세요.
+> 새 화면은 design-studio로 비교해 주세요. Codex에서는 이미지 5장, Claude Code에서는 이미지 생성 없이 코드로 만든 화면 10개로 시작하세요. 제가 고른 3개와 등록 자료, 제가 준 링크를 바탕으로 동작 시안을 만들어 주세요. 적용을 요청하면 design-implement를 사용하세요.
 
 조사만 원할 때는 `design-reference`를 직접 호출하세요.
 

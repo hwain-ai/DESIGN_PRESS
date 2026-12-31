@@ -19,10 +19,18 @@
 
 ## 2. 실행할 HTML 만들기
 
-새 제품은 [이미지 5장 비교](../skills/design-studio/references/image-first.md)로 시작합니다. 이미지 생성은 에이전트가 담당합니다. 아래 명령은 저장소에 포함된 가상의 채팅 앱 이미지로 첫 비교 파일을 만듭니다. 둘째 명령은 세 장을 고른 뒤 받은 파일이 있어야 실행할 수 있습니다.
+새 제품의 [첫 비교 방식](../skills/design-studio/references/create.md#첫-비교-방법)은 실행 도구에 따라 정합니다. 에이전트가 `--start`에 지정한 `--agent` 값을 기준으로 코드가 후보 형식과 개수를 검사합니다. 이전 명령은 호환을 위해 이 옵션을 생략할 수 있습니다. 두 방식 모두 세 개를 고르면 다음 회차부터 항목별로 실제 화면을 비교합니다.
+
+Claude Code는 이미지 생성 없이 전체 화면 10개를 코드로 만듭니다. 예시로 가계부를 열어 볼 수 있습니다.
 
 ```sh
-node scripts/next-round.mjs --project examples/image-chat --start local/images.html
+node scripts/next-round.mjs --project examples/ledger --agent claude-code --start local/ledger-code.html
+```
+
+Codex는 [이미지 5장](../skills/design-studio/references/image-first.md)을 생성합니다. 아래 명령은 이미 만들어 둔 채팅 앱 이미지를 사용합니다. 둘째 명령은 세 장을 고른 뒤 받은 파일이 필요합니다.
+
+```sh
+node scripts/next-round.mjs --project examples/image-chat --agent codex --start local/images.html
 node scripts/next-round.mjs --project examples/image-chat --brief local/design-selection-r1.json
 ```
 

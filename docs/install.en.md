@@ -67,7 +67,7 @@ The installer copies the three skills to the destination you specify. Your proje
 
 If you want your assistant to follow this workflow by default, add the following text to your project's instructions. For Codex, use the project's `AGENTS.md`. The installer leaves that file alone.
 
-> Use design-studio to show me five images for a new screen. After I pick three, use them with the DESIGN_PRESS references and my links to build interactive designs. Use design-implement when I ask to apply my choice.
+> Use design-studio for new screens. Start with five images in Codex. In Claude Code, always start with ten interactive designs built in code without generating images. Combine my three picks with the DESIGN_PRESS references and my links. Use design-implement when I ask to apply my choice.
 
 For research alone, call `$design-reference` in Codex or `/design-reference` in Claude Code.
 

@@ -76,7 +76,8 @@ def review(page, folder):
     expect(page.locator('[data-pick]')).to_have_count(3)
     check_width(page)
     page.locator('[data-pick="1"]').click()
-    page.locator('#parts summary').click()
+    page.locator('[data-part-step="2"]').click()
+    expect(page.locator('.part-card')).to_have_count(3)
     page.locator('[data-axis="2"][data-use="2"]').click()
     page.locator('[data-lock="2"]').check()
     page.locator('[data-feedback="2"]').fill('테스트 전용 의견')
@@ -90,8 +91,9 @@ def review(page, folder):
     assert data['decisions'][2]['locked'] and data['decisions'][2]['comment'] == '테스트 전용 의견'
     test_rejection(page, 2)
     page.goto(generate(folder, reply, 3).as_uri())
-    expect(page.locator('[data-lock="2"]')).to_be_checked()
     page.locator('[data-pick="1"]').click()
+    page.locator('[data-part-step="2"]').click()
+    expect(page.locator('[data-lock="2"]')).to_be_checked()
     reply = download(page, '#export', 'design-selection-r3.json')
     assert inspect_selection(reply)['round'] == 4
     check_width(page)

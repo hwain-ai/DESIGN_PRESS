@@ -5,7 +5,6 @@
  const order=axes.map(([id])=>id)
  const {round,locks=[],shortlist}=nextRound
  const first=round===1
- const visualParts=!first&&!!roundProject.imageSet
  const letters=['A','B','C']
  const variants=first?catalog.map((item,n)=>({...item,mix:axes.map(()=>n)})):nextRound.variants
  const steps=axes.map(([id])=>example.steps.find(s=>s.id===id))
@@ -47,25 +46,17 @@
    '<div class="round-scene"><div inert>'+screen(v.mix,false)+'</div><button data-zoom="'+i+'" aria-label="'+number(i)+'안 확대">'+ic('expand')+'</button></div>'+
    (v.why?'<p>'+esc(v.why)+'</p>':'')+'<label>'+number(i)+'안 의견<textarea data-note="'+i+'" maxlength="900" placeholder="가져오거나 바꿀 부분" rows="2">'+esc(state.notes[i])+'</textarea></label>'+
    '<button class="btn white" data-pick="'+i+'"></button></article>'
- const row=([id,label],axis)=>{
-   const item=state.decisions[axis]
-   return '<div class="part"><strong>'+esc(label)+'</strong><div>'+letters.map((l,i)=>
-     '<button data-axis="'+axis+'" data-use="'+i+'" aria-label="'+esc(label)+' '+l+'안">'+l+'</button>').join('')+
-     '</div><input type="text" maxlength="900" data-feedback="'+axis+'" aria-label="'+esc(label)+' 의견" value="'+esc(item.comment)+'" placeholder="'+esc(label)+'에 대한 의견">'+
-     '<label><input type="checkbox" data-lock="'+axis+'">고정</label></div>'
- }
  const intro=first?'마음에 드는 세 안을 담고 의견을 남겨 주세요.':'한 안을 기본으로 고른 뒤, 원하는 부분만 다른 안에서 가져올 수 있습니다.'
  $('main').innerHTML='<div class="round-heading"><h1>'+round+'차 시안을 골라 주세요</h1><p>'+intro+'</p></div>'+
    '<section class="proposals'+(first&&catalog.length>6?' many':'')+'">'+variants.map(card).join('')+'</section>'+
-   (first?'':visualParts?'<section id="parts" class="visual-parts" aria-label="항목별 비교" hidden></section>':
-     '<details id="parts"><summary>항목별로 바꾸기 · 의견과 고정</summary>'+axes.map(row).join('')+'</details>')+
+   (first?'':'<section id="parts" class="visual-parts" aria-label="항목별 비교" hidden></section>')+
    '<label class="more-notes">다음 시안에 바라는 점<textarea id="comment" rows="2" maxlength="1200" placeholder="유지할 부분이나 새로 시도해 볼 점">'+esc(state.comment)+'</textarea></label>'+
    '<footer class="row"><button id="'+(first?'rejectAll':'reject')+'" class="btn white">다 마음에 안듬</button><span class="grow"></span>'+
    (first?'<span id="pickCount"></span>':'<button id="previewMix" class="btn white">조합 미리보기</button>')+
    '<button class="btn primary" id="'+(first?'next':'export')+'">'+ic('download')+'선택 파일 저장</button></footer><p role="status" id="status"></p>'
  const pop=$('#pop')
  example.afterRender?.($('main'),first)
- const parts=visualParts?createPartReview({axes,steps,variants,letters,state,screen,preview,update}):null
+ const parts=first?null:createPartReview({axes,steps,variants,letters,state,screen,preview,update})
  function update(save=true){
    if(save&&local)try{localStorage.setItem(key,JSON.stringify(state))}catch{local=false}
    $('#progress').textContent=local?'이 브라우저에서 이어서 작업 가능':'저장 공간을 확인하세요. 파일 저장은 가능합니다.'
@@ -74,7 +65,7 @@
      const on=first?state.picks.includes(i):i===state.choice
      b.setAttribute('aria-pressed',String(on))
      b.closest('article').classList.toggle('picked',on)
-     b.textContent=first?(on?'✓ 담음':'+ 담기'):letters[i]+(visualParts?(on?'안 · 항목 비교 계속':'안 선택 후 항목 비교'):(on?'안 선택됨':'안 선택'))
+     b.textContent=first?(on?'✓ 담음':'+ 담기'):letters[i]+(on?'안 · 항목 비교 계속':'안 선택 후 항목 비교')
      b.disabled=first&&!on&&state.picks.length===3
      if(first)b.previousElementSibling.hidden=!on
    })
@@ -83,7 +74,7 @@
      $('#next').disabled=state.picks.length!==3
      return
    }
-   parts?.refresh()
+   parts.refresh()
    document.querySelectorAll('#parts [data-axis][data-use]').forEach(b=>{
      const item=state.decisions[+b.dataset.axis]
      b.setAttribute('aria-pressed',String(+b.dataset.use===item.choice))
@@ -145,8 +136,7 @@
      state.choice=choice
      state.rejected=false
      if(choice!==old)state.decisions.forEach(d=>{if(!d.locked)d.choice=choice})
-     if(parts)parts.open(choice!==old?0:state.lastPart??0)
-     else update()
+     parts.open(choice!==old?0:state.lastPart??0)
    }else if(b.hasAttribute('data-axis')){
      if(state.choice===null){$('#status').textContent='먼저 기본 시안을 하나 선택하세요.';return}
      const item=state.decisions[+b.dataset.axis]

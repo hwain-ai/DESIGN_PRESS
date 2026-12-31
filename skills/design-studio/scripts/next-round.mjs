@@ -8,7 +8,7 @@ import {createRounds,readSelection} from './rounds.mjs'
 import {loadImages,imageBrief,bindImages} from './image-first.mjs'
 import {render} from './render.mjs'
 
-const usage='node next-round.mjs [--project 폴더] (--brief [선택파일.json] | --start 출력.html | 선택파일.json [제안3개.json 출력.html])'
+const usage='node next-round.mjs [--project 폴더] (--brief [선택파일.json] | [--agent codex|claude-code] --start 출력.html | 선택파일.json [제안3개.json 출력.html])'
 const read=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''))
 const configName='design-project.json'
 const print=value=>console.log(JSON.stringify(value,null,2))
@@ -16,13 +16,15 @@ const print=value=>console.log(JSON.stringify(value,null,2))
 // Resolve only operator-selected folders or registered examples, never a path from an uploaded file.
 export async function run(args,examples=new Map()){
   const {values,positionals}=parseArgs({args,allowPositionals:true,options:{
-    project:{type:'string'},brief:{type:'boolean'},start:{type:'string'},help:{type:'boolean',short:'h'}
+    project:{type:'string'},agent:{type:'string'},brief:{type:'boolean'},start:{type:'string'},help:{type:'boolean',short:'h'}
   }})
   if(values.help){console.log(usage);return}
   const first=values.start!==undefined
   const valid=values.brief?!first&&positionals.length<=1:
     first?values.start&&positionals.length===0:[1,3].includes(positionals.length)
   if(!valid||values.project==='')throw Error(usage)
+  // New sessions declare their agent. Older workspaces and return files keep their original format.
+  if(values.agent!==undefined&&(!first||!['codex','claude-code'].includes(values.agent)))throw Error(usage)
   const [input,proposalPath,output]=positionals
   const data=input?read(input):null
   const local=values.project??(existsSync(configName)?'.':undefined)
@@ -30,6 +32,10 @@ export async function run(args,examples=new Map()){
   if(!local&&!preset)throw Error('프로젝트를 찾지 못했습니다. --project 로 검토한 프로젝트 폴더를 지정하세요.')
   const folder=resolve(local??preset.folder)
   const project=readProject(folder)
+  if(values.agent==='codex'&&!project.images)throw Error('Codex에서는 전체 화면 이미지 5장으로 시작하세요. imageFirst를 true로 설정하세요.')
+  if(values.agent==='claude-code'&&(project.images||project.catalog.length!==10)){
+    throw Error('Claude Code에서는 이미지 생성 없이 코드로 만든 전체 화면 시안 10개가 필요합니다. imageFirst를 생략하세요.')
+  }
   const legacy=examples.get(project.id)?.legacy===true
   const order=project.axes.map(a=>a.id)
   let shortlist,assembly,evaluation
