@@ -33,7 +33,7 @@ Trying the designs side by side makes it easier to describe what you want.
 
 [Download the AI chat demo](https://github.com/hwain-ai/DESIGN_PRESS/raw/refs/heads/main/skills/design-studio/assets/Chat-App-Studio.html) and double-click the HTML file. Click a design to enlarge it, try typing a message, and compare how each layout displays conversations and replies.
 
-![Ten AI chat designs featuring different layouts for conversation history, document editing, and photo cards](docs/images/all-ten.png)
+![Ten AI chat designs including standard chat layouts, a document editor, and photo cards](docs/images/readme-all-ten.png)
 
 Click **Add** (+ 담기) on three designs, then click **Review and save** (선택 확인 및 저장). Add any notes and click **Save selection file** (선택 파일 저장) to download `design-selection-r1.json`. You only need a browser for this step.
 
@@ -45,7 +45,7 @@ Click **Add** (+ 담기) on three designs, then click **Review and save** (선�
 
 Open the **new HTML file** your assistant returns. In the example below, A keeps the conversation list visible, B gives photos more space, and C lets you edit an itinerary alongside the chat.
 
-![Three AI chat options with a conversation list, a photo layout, and a side-by-side itinerary editor](docs/images/second-round.png)
+![Three AI chat options with a conversation list, a photo layout, and a side-by-side itinerary editor](docs/images/readme-second-round.png)
 
 Click **Choose A** (A안 선택) and expand **Customize, comment, and lock** (항목별로 바꾸기 · 의견과 고정). Choose **C** in the **Message box** (입력창) row. Click **Preview combination** (조합 미리보기) to see A's menu with C's message box. For another round, click **Save selection file** (선택 파일 저장) and attach `design-selection-r2.json` to the same chat.
 

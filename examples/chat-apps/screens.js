@@ -3,18 +3,18 @@
 const appScreens=(()=>{
  const themes=[
   ['#ffffff','#f2f6f6','#162b30','#157668','#ddf0ed','#233d40'],
-  ['#19191e','#26262d','#f1f0f4','#c2b6ff','#333140','#9d96c6'],
-  ['#ffffff','#f2f1fc','#262444','#6150d5','#e6e3ff','#423687'],
+  ['#ffffff','#f4f1fa','#342c48','#7254b2','#e6dafa','#50407d'],
+  ['#ffffff','#fdf4ef','#49313e','#98506b','#f9dcd1','#74344a'],
   ['#ffffff','#f6f6f6','#171717','#242424','#ececec','#252525'],
-  ['#fbfdf7','#e8f1e4','#20382a','#196447','#cdebd7','#225e47'],
-  ['#fcf8ef','#f6efe1','#3f352a','#a35030','#f2e3d5','#78442c'],
+  ['#ffffff','#f0f6ed','#20382a','#196447','#dcecd6','#225e47'],
+  ['#ffffff','#fcf7f0','#48372e','#a35030','#f6e2cb','#78442c'],
   ['#ffffff','#f1f5fc','#18253e','#2458c7','#dfeaff','#143675'],
-  ['#f9faff','#edf0fe','#252440','#5149bc','#e0e3ff','#353079'],
-  ['#11191d','#1a272d','#e2edef','#6ee5bd','#233837','#82d9bd'],
-  ['#fffefa','#f1f0e9','#2e3328','#697637','#e9edd8','#556338']
+  ['#ffffff','#f4f3fc','#302f50','#6554b3','#e2e0fa','#42377d'],
+  ['#ffffff','#edf3f5','#22373d','#176b61','#d7eceb','#26505b'],
+  ['#ffffff','#f7f5ed','#35392b','#677234','#e7edce','#556338']
  ]
  function style(t){
-   return ['bg','panel','ink','accent','tint','strong'].map((name,i)=>'--c-'+name+':'+themes[t][i]).join(';')+';--c-inv:'+([1,8].includes(t)?'#17191c':'#fff')
+   return ['bg','panel','ink','accent','tint','strong'].map((name,i)=>'--c-'+name+':'+themes[t][i]).join(';')+';--c-inv:#fff'
  }
  const icon=(name,size=18)=>'<svg class="l-icon" aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+featherIcons[name]+'</svg>'
  const btn=(id,inner,title='',attr='')=>'<button type="button" data-do="'+id+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+' '+attr+'>'+inner+'</button>'
@@ -91,6 +91,8 @@ const appScreens=(()=>{
      '<textarea rows="1" maxlength="1500" aria-label="메시지 입력" placeholder="'+['무엇이든 물어보세요','메시지를 입력하세요','일정에 대해 물어보세요','메시지 입력','다음 장소를 찾아볼까요?','이어서 질문하기','추가 질문을 입력하세요','새 작업을 입력하세요','질문 또는 명령을 입력하세요','메시지 또는 파일 추가'][c]+'"></textarea>'+
      '<span class="l-left">'+attach+special+'</span>'+send+'</div></div>'
  }
+ // The layout controls depth, independently of the palette chosen for a mix.
+ const surface=n=>[0,3,6].includes(n)?'':' l-soft'
  function frame(mix){
    const [l,n,t,f,r,c]=mix
    const native=mix.every(v=>v===3)
@@ -100,7 +102,7 @@ const appScreens=(()=>{
    const transcript='<div class="l-stream" role="log" '+(introScreen?'hidden':'')+'><div class="l-inner">'+body(r)+'</div></div>'
    const pane=native?'<iframe class="l-coss" sandbox="allow-scripts allow-forms" title="coss 실제 채팅"></iframe>':transcript+
       (introScreen?landing:'')+inputs+(introScreen?'<div class="l-first">'+[ask,'주말에 읽을 책을 추천해 줘','회의록을 정리해 줘'].map((p,i)=>btn('ask',icon(['map','book-open','edit-3'][i],18)+p)).join('')+'</div>':'')
-   return '<div class="lumi layout-'+l+' nav-'+n+' tone-'+t+' type-'+f+' reply-'+r+' input-'+c+(introScreen?' start-page':'')+'" style="'+style(t)+'">'+
+   return '<div class="lumi layout-'+l+' nav-'+n+' tone-'+t+' type-'+f+' reply-'+r+' input-'+c+surface(l)+(introScreen?' start-page':'')+'" style="'+style(t)+'">'+
     side(n)+btn('toggle','','메뉴 닫기','class="l-scrim"')+'<div class="l-room">'+top(n,l)+'<div class="l-page"><div class="l-main">'+pane+'</div>'+panel(l)+'</div></div><div class="l-overlay" hidden></div><div role="status" hidden class="l-toast"></div></div>'
  }
  function thumbnail(mix){
@@ -108,12 +110,13 @@ const appScreens=(()=>{
  }
  function preview(n,idx){
    const mix=Array(6).fill(n)
+   const detail='<div class="l-detail'+surface(n)+' '
    const focus=[
-    '', '<div class="l-detail nav-'+n+'" style="'+style(n)+'">'+([1,5,6].includes(n)?top(n,n):side(n))+'</div>',
+    '', detail+'nav-'+n+'" style="'+style(n)+'">'+([1,5,6].includes(n)?top(n,n):side(n))+'</div>',
     '<div class="l-swatch">'+themes[n].slice(0,5).map(col=>'<span><i style="background:'+col+'"></i>'+col.toUpperCase()+'</span>').join('')+'</div>',
-    '<div class="l-detail type-'+n+'" style="'+style(n)+'"><div class="l-answer"><h2>제주, 이틀의 기록</h2><p>바다에서 숲으로 걸어요.<br>여행은 월정리에서 시작해요.</p></div></div>',
-    '<div class="l-detail l-fragment reply-'+n+' type-'+n+'" style="'+style(n)+'">'+body(n)+'</div>',
-    '<div class="l-detail input-'+n+'" style="'+style(n)+'">'+writer(n)+'</div>'
+    detail+'type-'+n+'" style="'+style(n)+'"><div class="l-answer"><h2>제주, 이틀의 기록</h2><p>바다에서 숲으로 걸어요.<br>여행은 월정리에서 시작해요.</p></div></div>',
+    detail+'l-fragment reply-'+n+' type-'+n+'" style="'+style(n)+'">'+body(n)+'</div>',
+    detail+'input-'+n+'" style="'+style(n)+'">'+writer(n)+'</div>'
    ][idx]
    return thumbnail(mix)+
      (focus?'<div class="l-focus" aria-hidden="true" inert>'+focus+'</div>':'')

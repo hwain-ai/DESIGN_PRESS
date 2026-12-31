@@ -31,7 +31,7 @@ DESIGN_PRESS는 Codex와 Claude Code에서 쓰는 오픈소스 **UI 설계 도�
 
 [AI 채팅 앱 비교 파일](https://github.com/hwain-ai/DESIGN_PRESS/raw/refs/heads/main/skills/design-studio/assets/Chat-App-Studio.html)을 내려받아 더블클릭하세요. 시안을 눌러 메시지를 입력해 보고 대화 목록과 답변을 어떻게 보여 주는지 비교하세요.
 
-![대화 목록, 문서 편집, 사진 카드 등 화면 구성이 다른 AI 채팅 앱 시안 10개](docs/images/all-ten.png)
+![기본 채팅형과 문서 편집형, 사진 카드형 등을 한눈에 비교하는 AI 채팅 앱 시안 10개](docs/images/readme-all-ten.png)
 
 원하는 시안 3개에서 **+ 담기**를 누르세요. **선택 확인 및 저장**에서 의견을 적고 **선택 파일 저장**을 누르면 다운로드 목록에 `design-selection-r1.json`이 나타납니다. 여기까지는 브라우저만 있으면 됩니다.
 
@@ -43,7 +43,7 @@ DESIGN_PRESS는 Codex와 Claude Code에서 쓰는 오픈소스 **UI 설계 도�
 
 에이전트가 보내 준 **새 HTML 파일**을 여세요. 아래는 대화 목록을 유지하는 안, 사진을 넓게 보여 주는 안, 대화 옆에서 일정을 편집하는 안을 비교한 화면입니다.
 
-![AI 채팅 앱 2차 비교 화면. A는 대화 목록과 일정 카드, B는 사진 중심 답변, C는 대화 옆 일정 편집 화면](docs/images/second-round.png)
+![AI 채팅 앱 2차 비교 화면. A는 대화 목록과 일정 카드, B는 사진 중심 답변, C는 대화 옆 일정 편집 화면](docs/images/readme-second-round.png)
 
 **A안 선택**을 누르고 **항목별로 바꾸기 · 의견과 고정**을 펼치세요. **입력창** 행에서 **C**를 선택하고 **조합 미리보기**를 누르면 A안의 메뉴와 C안의 입력창을 함께 볼 수 있습니다. 한 번 더 비교하려면 **선택 파일 저장**을 누르고 `design-selection-r2.json`을 같은 대화에 첨부하세요. [단계별 사용법](사용법.md)
 
