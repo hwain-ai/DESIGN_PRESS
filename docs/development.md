@@ -34,14 +34,17 @@ Claude Code는 이미지 생성 없이 전체 화면 10개를 코드로 만듭�
 node scripts/next-round.mjs --project examples/ledger --start local/ledger-code.html
 ```
 
-Codex는 [이미지 5장](../skills/design-studio/references/image-first.md)을 생성합니다. 아래 명령은 이미 만들어 둔 채팅 앱 이미지를 사용합니다. 둘째 명령은 세 장을 고른 뒤 받은 파일이 필요합니다.
+Codex는 [공식 예제와 소스 코드를 먼저 조사](../skills/design-studio/SKILL.md)합니다. 새 프로젝트에서는 `design-sources.json`에 관찰한 사실과 적용 계획을 기록하고 첫 명령으로 확인한 뒤, [전체 화면 이미지 5장](../skills/design-studio/references/image-first.md)을 생성합니다. 이 검사는 조사 기록의 형식과 필수 내용을 확인합니다. 에이전트가 원본을 실제로 열어 보았는지나 이미지 생성 시점까지 증명하지는 않습니다.
+
+아래 예제에는 기존 채팅 앱 이미지와 대조한 공식 자료의 기록이 들어 있습니다. 두 번째 명령으로 첫 비교 파일을 만든 뒤 브라우저에서 여세요. 세 장을 고른 뒤 저장한 파일을 세 번째 명령에 전달하세요.
 
 ```sh
+node scripts/next-round.mjs --project examples/image-chat --check-sources
 node scripts/next-round.mjs --project examples/image-chat --start local/images.html
 node scripts/next-round.mjs --project examples/image-chat --brief local/design-selection-r1.json
 ```
 
-`--brief`의 `selectedImages`를 직접 열고 사용자 의견을 확인하세요. 선택 후에만 비교 항목과 조사 기록, `imageLinks`, 평가 기준을 작성합니다. 조합을 계산하면 `assembly`에 항목별 이미지와 출처가 표시됩니다. 원본을 바꾸면 이전 선택 파일을 사용할 수 없습니다. 예제를 실제 작업에 쓸 때는 먼저 `examples/image-chat`을 `local/` 안에 복사하고 그 사본을 프로젝트로 지정하세요.
+`--brief`의 `selectedImages`를 직접 열고 사용자 의견을 확인하세요. 선택 후에 비교 항목과 평가 기준을 정하고, 첫 조사 기록에 `imageSet`과 `imageLinks`를 추가합니다. 조합을 계산하면 `assembly`에 항목별 이미지와 출처가 표시됩니다. 원본을 바꾸면 이전 선택 파일을 사용할 수 없습니다. 예제를 실제 작업에 쓸 때는 먼저 `examples/image-chat`을 `local/` 안에 복사하고 그 사본을 프로젝트로 지정하세요.
 
 ### 기존 실행 예제
 
@@ -77,7 +80,7 @@ node skills/design-studio/scripts/next-round.mjs --project examples/ledger --sta
 ```
 
 - `--brief`로 관찰을 확인한 다음 에이전트가 [기준 작성 안내](../skills/design-studio/references/criteria.md)에 따라 목표, 근거, 조건, 가중치, 검증 방법을 작성합니다. 위 예제에는 작성한 파일이 있습니다. 이전 버전의 조사 기반 프로젝트도 첫 실행 전에 이 파일을 추가하세요. 누락되거나 다른 프로젝트의 기준이면 명령이 중단됩니다. 기존에 직접 만든 `original`이나 `legacy` 예제에는 조사 근거를 꾸며 넣지 않습니다.
-- 기준과 출처는 지정한 제품 폴더에서 읽습니다. 브라우저가 돌려준 선택 파일로 평가 규칙이나 실행 코드를 바꿀 수 없습니다. 조사 기반 프로젝트의 명령 출력에는 첫 시안, 조합 후보, 최종 세 안 각각에 대해 `evaluation`이 붙습니다. `results[].points`는 `matched`에 적힌 기준의 가중치 합입니다. 추천 순서에는 사용자 선택과 다양성도 영향을 줍니다. 첫 시안 번호와 최종 세 안의 순서는 그대로 유지합니다.
+- 기준과 출처는 지정한 제품 폴더에서 읽습니다. 브라우저가 돌려준 선택 파일로 평가 규칙이나 실행 코드를 바꿀 수 없습니다. `evaluation`은 코드로 구현하는 시안과 조합 후보에 붙습니다. 처음 보여 주는 이미지 5장에는 점수가 없습니다. `results[].points`는 `matched`에 적힌 기준의 가중치 합입니다. 추천 순서에는 사용자 선택과 다양성도 영향을 줍니다. 첫 시안 번호와 최종 세 안의 순서는 그대로 유지합니다.
 - 가계부에서 1·3·7번을 고르면 일별 합계를 접힌 상태로 볼 수 있는지 평가합니다. [문구점 검사](../tests/fixtures/store/design-criteria.json)에서는 상품별 구매 버튼과 할인 가격의 배치를 평가합니다. 둘 다 같은 조합 코드를 실행합니다. 점수는 확인할 후보를 좁히는 데 사용하고 실제 화면은 `verify`에 따라 따로 검사합니다.
 - 평가표와 결과는 에이전트가 확인하는 자료입니다. 비교 화면, 다운로드한 선택 파일, 개인 취향 점수에는 추가하지 않습니다.
 

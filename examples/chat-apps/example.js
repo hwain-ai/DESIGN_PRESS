@@ -1,7 +1,7 @@
 const example=(()=>{
  const patterns=[
   ['대화 이력과 장소 사진을 한 화면에','최근 대화 목록','바다색과 화이트','균형 잡힌 고딕','사진 두 장과 날짜별 설명','첨부와 검색 도구 줄'],
-  ['가운데 입력창에서 바로 시작하는 집중형','숨김 메뉴와 상단 모델명','스노우 화이트와 라벤더','큰 질문과 가는 본문','추천 질문과 간결한 목록','중앙 입력과 주제 선택'],
+  ['가운데 입력창에서 바로 시작하는 집중형','상단에서 펼치는 메뉴','스노우 화이트와 라벤더','큰 질문과 가는 본문','추천 질문과 간결한 목록','모델과 자료 선택'],
   ['대화하며 옆에서 일정 문서를 편집','접이식 도구 레일','진주색과 로즈','강조된 문서 제목','요약과 열어 보는 문서','간결한 바로 보내기'],
   ['대화방별로 오가는 질문과 답변','대화 상대와 상태 목록','흰색과 검정','표준 대화 본문','아바타와 메시지','한 줄에서 확장'],
   ['장소를 큰 사진 카드로 모아 보기','아이콘 탐색 메뉴','세이지와 딥 그린','둥근 큰 제목','장소 카드와 설명','둥근 검색창'],
@@ -74,7 +74,12 @@ const example=(()=>{
    $('#manual').onclick=()=>{pop.close();linkedSelection(picks,true);go(0)}
  }
  if(typeof nextRound!=='undefined'){
-   return {id:roundProject.id,steps:opts,render,thumbnail:appScreens.thumbnail,afterRender:appScreens.mount,connect:appScreens.connect}
+   // A mixed layout does not carry the original app's navigation or answer.
+   const layouts=['단일 대화 영역과 상단 구분선','상단 도구와 본문이 이어지는 화면','대화와 문서를 나란히 보기',
+     '메시지 중심의 한 열 구성','넓은 대화 영역','읽기 좋은 좁은 본문','상단 제목을 생략한 검색 화면',
+     '오른쪽 참고 자료 목록','넓은 코드 영역','대화 옆 장소 모음']
+   opts[0].options.forEach((o,i)=>o.description=layouts[i])
+   return {id:roundProject.id,steps:opts,render,thumbnail:appScreens.thumbnail,partPreview:appScreens.partPreview,afterRender:appScreens.mount,connect:appScreens.connect}
  }
  const rejectAll=document.createElement('button')
  rejectAll.className='btn white'

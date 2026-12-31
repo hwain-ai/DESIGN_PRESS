@@ -306,6 +306,7 @@ footer.row{position:sticky;bottom:0;z-index:4;background:white;border-top:1px so
 .l-swatch{display:flex;height:100%;align-items:stretch;font-size:11px;font-family:Consolas,monospace}
 .l-swatch span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
 .l-swatch i{width:100%;flex:1;border:1px solid #0001}
+.l-focus .l-swatch b{display:none}
 .l-swatch span:first-child i{border-radius:10px 0 0 10px}
 .l-swatch span:last-child i{border-radius:0 10px 10px 0}
 @container thread (max-width:600px){
@@ -429,7 +430,7 @@ body.gallery-step.shortlisting #cards.catalog{display:grid;grid-template-columns
  --frost:linear-gradient(145deg,#ffffffea,#fbfbffb0 60%,#f7f7fbaa);
  --floating:inset 1px 1px 1px #fff,inset -1px -1px 2px #dfe0ef40,0 12px 23px -8px #4c415f24,1px 3px 6px #3a2f5011
 }
-.card.candidate.dc-choice,.follow-up .proposal,.follow-up #parts,.follow-up .more-notes,.notes{
+.card.candidate.dc-choice,.follow-up .proposal,.follow-up .part-card,.follow-up .more-notes,.notes{
  background:var(--frost);border-color:#ebeaf0;box-shadow:var(--floating);backdrop-filter:blur(20px);border-radius:18px
 }
 .card.candidate.dc-choice.selected,.follow-up .proposal.picked{
@@ -441,7 +442,7 @@ body.gallery-step.shortlisting #cards.catalog{display:grid;grid-template-columns
  border-radius:10px;background:#ffffffb8;backdrop-filter:blur(12px);border:1px solid white;box-shadow:inset 0 1px 1px white,0 2px 6px #29203921
 }
 .dc-choice .dc-select,.btn.white,.tools .btn.white,
-.follow-up .part button,.follow-up .proposal>h2 span,dialog.taste-dialog fieldset button,.reasons button,
+.part-title button,.part-use b,.follow-up .proposal>h2 span,dialog.taste-dialog fieldset button,.reasons button,
 #shortlistTray button,.step b{
  background:var(--foam);color:#414361;box-shadow:var(--raised);border:1px solid #f1f1f6;border-radius:12px
 }
@@ -452,16 +453,16 @@ body .btn.primary,.btn.black,.step.active b,.follow-up .proposal.picked>h2 span 
 }
 .follow-up .proposal>h2 span{color:#425ece}
 body .dc-choice .btn.dc-select[aria-pressed=true],
-.follow-up .proposal.picked>.btn.white,.follow-up .part button[aria-pressed=true],#lock[aria-pressed=true],
+.follow-up .proposal.picked>.btn.white,#lock[aria-pressed=true],
 dialog.taste-dialog fieldset button[aria-pressed=true],.reasons button[aria-pressed=true]{
  color:#2c48a7;border-color:#c5d0ff;background:#e7edff;
  box-shadow:inset 2px 3px 5px #38449533,inset -2px -2px 4px white,0 1px 2px white
 }
-body .dc-choice .btn:not(:disabled):hover,body .btn.white:hover,.part button:hover:not(:disabled),.taste-dialog button[data-answer]:hover,.reasons button:hover{
+body .dc-choice .btn:not(:disabled):hover,body .btn.white:hover,.taste-dialog button[data-answer]:hover,.reasons button:hover{
  color:#2e4aae;background:#f7f9ff;border-color:#b8c8f7
 }
-button.btn:active:not(:disabled),#shortlistTray button:active,.part button:active:not(:disabled){box-shadow:var(--recess)}
-.follow-up .proposal>label textarea,.follow-up .part input[type=text],.follow-up #comment,.dc-reason textarea,dialog:not(.wide) textarea,
+button.btn:active:not(:disabled),#shortlistTray button:active,.part-use:active:not(:disabled) b{box-shadow:var(--recess)}
+.follow-up .proposal>label textarea,.follow-up .part-notes input[type=text],.follow-up #comment,.dc-reason textarea,dialog:not(.wide) textarea,
 #shortlistTray .empty-slot{
  background:linear-gradient(145deg,#f4f5f9,#fcfcfd);box-shadow:var(--recess);border:1px solid #edeef4;border-radius:11px
 }
@@ -471,17 +472,17 @@ body dialog{background:linear-gradient(130deg,#ffffffed,#f8f9ffdc);backdrop-filt
 body dialog::backdrop{background:#29263b38;backdrop-filter:blur(5px)}
 .wide .pane{background:transparent}
 .l-big{box-shadow:var(--floating);border-color:#fff;border-radius:19px}
-.follow-up .part input[type=checkbox],.note-actions input[type=checkbox],.pane input[type=checkbox],.lumi .l-tasks input{
+.follow-up .part-notes input[type=checkbox],.note-actions input[type=checkbox],.pane input[type=checkbox],.lumi .l-tasks input{
  appearance:none;display:inline-grid;place-items:center;background:#f4f5fa;box-shadow:var(--recess);border:1px solid #c7cbda;
  border-radius:6px;height:18px;width:18px;flex:none;cursor:pointer;vertical-align:middle
 }
-.follow-up .part input[type=checkbox]:checked,.note-actions input[type=checkbox]:checked,.pane input[type=checkbox]:checked,.lumi .l-tasks input:checked{
+.follow-up .part-notes input[type=checkbox]:checked,.note-actions input[type=checkbox]:checked,.pane input[type=checkbox]:checked,.lumi .l-tasks input:checked{
  background:var(--c-accent,#4d6dd6);box-shadow:inset 1px 2px 3px #30267a56,inset -1px -1px 2px #f1f4ff56;border-color:transparent
 }
-.follow-up .part input[type=checkbox]:checked:after,.note-actions input[type=checkbox]:checked:after,.pane input[type=checkbox]:checked:after,.lumi .l-tasks input:checked:after{
+.follow-up .part-notes input[type=checkbox]:checked:after,.note-actions input[type=checkbox]:checked:after,.pane input[type=checkbox]:checked:after,.lumi .l-tasks input:checked:after{
  content:'';width:4px;height:8px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)
 }
-.part button:disabled[aria-pressed=true]{opacity:.85}
+.part-use[aria-pressed=true] b{box-shadow:var(--blue-lift)}
 .dc-choice .l-focus{background:white}
 .l-focus .l-detail{box-shadow:var(--recess);background:var(--c-panel)}
 .l-swatch{box-shadow:var(--raised);overflow:hidden;border-radius:12px}
@@ -651,3 +652,37 @@ body dialog::backdrop{background:#29263b38;backdrop-filter:blur(5px)}
 .follow-up .l-scene .lumi.reply-2 .l-file>svg{width:48px;height:48px}
 .follow-up .l-scene .lumi.reply-0 .l-inner{width:85%}
 .follow-up .l-scene .lumi.reply-0 .l-photo{height:153px}
+
+/* The isolated component uses the same palette, font and surface as the trial mix. */
+.follow-up .part-card.picked{border-color:#7d95f0;box-shadow:0 0 0 2px #7994ec,0 11px 22px #5567a627}
+.part-preview .l-detail{padding:25px 18px;min-height:210px;border-radius:0}
+.part-preview .l-write{min-width:0}
+.part-preview .l-swatch{height:156px;margin:24px 18px;padding-bottom:10px}
+.part-preview .l-swatch i{border-radius:0}
+.part-preview .l-swatch b{font:600 13px Pretendard,"Malgun Gothic",sans-serif;margin-top:3px}
+.part-preview .l-detail .l-side{margin:auto;max-width:100%;gap:5px;border-radius:12px;border:1px solid var(--hair);padding:12px}
+.part-preview .l-detail .l-side>:is(.l-profile,.l-flex,[data-thread]:not([data-thread="0"]),[data-do=history],[data-do=save],small){display:none}
+.part-preview .l-detail .l-side>.l-label{margin-bottom:6px}
+.part-preview .l-detail .l-side button{padding-block:8px}
+.part-preview .l-detail .l-top{gap:7px;padding:0 6px;background:var(--c-panel);border-radius:12px}
+.part-preview .l-detail .l-answer{overflow-wrap:anywhere}
+.part-preview .l-detail .l-pics img{height:96px}
+.part-preview .l-fragment .l-pics small{display:block}
+.part-preview .l-fragment.reply-1 .l-answer>.l-asks{display:flex;gap:7px;margin-bottom:0}
+.part-preview .l-fragment.reply-1 .l-asks button{padding:7px;font-size:12px}
+.part-preview .l-fragment.reply-1 .l-asks button:last-child{display:none}
+.part-preview .l-fragment .l-file{padding:12px}
+.part-preview .l-detail .l-file span{min-width:0}
+.part-preview .l-detail .l-file button{flex:none}
+.part-preview .l-detail .l-code{min-width:0}
+.part-preview .l-detail .l-cites{flex-wrap:wrap}
+.part-preview .l-detail .l-write textarea{font-size:14px}
+@container detail (max-width:350px){
+ .part-preview .l-detail .l-left button{padding:5px;font-size:12px}
+ .part-preview .l-write{gap:4px}
+}
+@media(max-width:870px){
+ .part-preview .l-detail{min-height:0;padding:16px}
+ .part-preview .l-swatch{height:91px;margin:15px}
+ .part-preview .l-detail .l-pics img{height:68px}
+}

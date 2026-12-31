@@ -1,87 +1,10 @@
-/* Side-by-side inspection is a dedicated step. The overview keeps its drafts in the DOM. */
-.reviewing-parts .round-heading,.reviewing-parts .proposals,.reviewing-parts .more-notes{display:none}
-.follow-up main #parts.visual-parts{margin:0;padding:0;border:0;background:none;border-radius:0;box-shadow:none;overflow:visible;color:#102644;word-break:keep-all;overflow-wrap:anywhere}
-.part-path,.part-tabs,.part-title,.part-samples,.part-card-head,.part-card-head h3,.part-note,.part-lock,.part-expand,.part-tabs button,.part-tabs span{display:flex;align-items:center}
-.part-path{gap:16px;margin:12px 0;color:#546982;font-size:14px}
-.part-path .btn{min-height:35px;padding:0 13px;font-size:14px}
-#partBase{font-weight:620;color:#294664}
-.part-tabs{gap:4px;background:#e3ecf8cc;box-shadow:inset 0 1px 4px #728fb429;border-radius:15px;padding:5px;overflow:auto}
-.part-tabs button{flex:1 0 auto;gap:9px;justify-content:center;color:#475c77;padding:0 13px;min-height:44px;font-size:15px;font-weight:610;white-space:nowrap;border-radius:11px}
-.part-tabs small{font:600 12px Arial;color:#7188a6}
-.part-tabs span{border-radius:7px;font:700 12px Arial;padding:4px 6px;gap:4px;background:#d6e4f6;color:#425e85}
-.part-tabs button:hover{background:#f3f8ff}
-.part-tabs button[aria-current]{background:#fff;box-shadow:0 2px 7px #3a5f8f20;color:#1459be}
-.part-tabs [aria-current] small{color:#2464c8}
-.part-tabs [aria-current] span{background:#2769df;color:white}
-.part-title{justify-content:space-between;gap:12px;margin:16px 0 14px}
-#partHeading{font-size:clamp(24px,2vw,31px);letter-spacing:-.045em;outline:0;line-height:1.28}
-.part-title p{margin-top:5px;font-size:15px;color:#4c627e;line-height:1.45}
-.part-samples{border:1px solid #dae4f1;border-radius:12px;background:#fff;padding:4px;gap:4px}
-.part-samples button{font-size:14px;white-space:nowrap;padding:9px 16px;border-radius:9px;font-weight:600}
-.part-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
-.part-card{min-width:0;display:flex;flex-direction:column;gap:10px;background:#ffffffea;border-radius:18px;padding:11px 12px 12px;box-shadow:0 4px 20px #25487a0e,0 0 0 1px #dce7f5}
-.part-card.is-choice{box-shadow:0 6px 24px #2a6dd51c,0 0 0 2px #3478ed}
-.part-card-head{gap:8px;justify-content:space-between;padding:0 4px}
-.part-card-head h3{font-size:17px;letter-spacing:-.035em;font-weight:700;gap:10px;color:#122947}
-.part-card-head h3 span{font:700 14px/28px Arial;width:28px;flex:none;text-align:center;background:#ecf3ff;color:#2061c9;border-radius:8px}
-.part-expand{font-size:13px;justify-content:center;gap:5px;color:#4b6485;min-height:30px;white-space:nowrap;padding:0 4px}
-.part-expand:hover{color:#1659c0}
-.part-sample{position:relative;isolation:isolate;min-width:0;flex:1;overflow:hidden;border-radius:12px;background:#edf4fc}
-.part-screen{height:100%;cursor:zoom-in}
-.part-card .part-choose{background:#eff5ff;color:#1f59ad;border:1px solid #deebff;min-height:42px;font-size:15px}
-.part-card .part-choose:hover:not(:disabled):not([aria-pressed=true]){background:#dceaff}
-.part-card .part-choose[aria-pressed=true]{opacity:1;border-color:#225dd1}
-.part-note{margin-top:14px;gap:16px;padding:10px 16px;background:#ffffffeb;border:1px solid #e0e8f3;box-shadow:0 3px 12px #38547508;border-radius:15px}
-.part-note label{font-size:15px;font-weight:600}
-.part-note textarea{display:block;flex:1;min-width:0;font-size:15px;padding:10px 12px;line-height:1.4;min-height:43px;resize:vertical}
-.part-lock{cursor:pointer;gap:7px;color:#2b4d75;min-height:36px}
-.part-lock input{width:18px;height:18px;accent-color:#2169d8;margin:0}
-.reviewing-parts main footer.row{margin:12px 0 0;padding:0 0 16px;gap:10px}
-.reviewing-parts main footer.row .btn{min-height:42px}
-.reviewing-parts main footer.row #reject{background:transparent;border:none;box-shadow:none;color:#52657c}
-.reviewing-parts main footer.row #reject:hover{background:#e0ebfd}
-.reviewing-parts #status:not(:empty){padding-bottom:16px}
-.follow-up #pop.wide .dialog-head:has(.use-part) h2{margin-right:auto;min-width:0}
-.follow-up #pop.wide .dialog-head .use-part{color:white;background:#205ecc;flex:none}
-@media(min-width:871px) and (max-height:840px){
- .reviewing-parts .bar{height:49px}
- .part-path{margin:8px 0}.part-tabs{padding:4px}.part-tabs button{min-height:36px}
- .part-title{margin:12px 0;gap:12px}.part-title>div:first-child{display:flex;align-items:baseline;gap:15px}
- .part-title p{font-size:14px;margin:0}#partHeading{font-size:23px;flex:none}
- .part-card{gap:8px;padding:8px 10px 10px}
- .part-note{margin-top:10px;padding:7px 14px}
- .reviewing-parts main footer.row{margin-top:9px}
-}
-@media(max-width:1050px){
- .part-tabs button{padding-inline:10px;gap:6px}
- .part-grid{gap:10px}.part-card{padding:10px 8px}.part-card-head{padding:0}
- .part-card-head h3{font-size:15px;gap:6px}.part-expand{font-size:12px}
-}
-@media(max-width:870px){
- .part-grid{grid-template-columns:1fr;gap:15px}
- .part-title{flex-wrap:wrap;margin-top:18px}
- .part-path{margin:12px 0;gap:8px;font-size:13px}
- .part-tabs small{display:none}.part-tabs button{min-height:39px;font-size:14px}
- .part-note{display:grid;grid-template-columns:1fr auto;gap:6px;padding:9px 13px}
- .part-note textarea{grid-column:1/-1;grid-row:2;width:100%;font-size:16px}
- .reviewing-parts main footer.row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
- .reviewing-parts main footer.row .grow{display:none}
- .reviewing-parts main footer.row #export{grid-column:auto}
- .reviewing-parts main footer.row #reject{grid-column:1/-1;order:5}
- .reviewing-parts main footer.row:has(#prevPart[hidden]) #nextPart,
- .reviewing-parts main footer.row:has(#nextPart[hidden]) #export{grid-column:1/-1}
- .part-lock{grid-column:2;grid-row:1}
- .part-card{gap:9px;padding:12px}
- .part-card-head h3{font-size:16px}.part-expand{font-size:14px}
- .part-title p{font-size:14px}
-}
-@media(max-width:600px){
- .part-path>span:last-child{display:none}
- .part-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(55px,1fr));gap:1px;padding:3px;border-radius:12px;position:sticky;top:3px;z-index:6;background:#e6effc}
- .part-tabs button{font-size:clamp(11px,3.05vw,14px);line-height:1.2;padding:7px 1px;flex-direction:column;letter-spacing:-.06em;gap:5px;white-space:normal}
- .part-tabs span{font-size:11px;padding:2px 6px;border-radius:5px;gap:1px}
- .part-title{margin:15px 0 13px;gap:10px}
- .part-title .part-samples{width:100%}.part-samples button{flex:1}
- .follow-up #pop.wide .dialog-head:has(.use-part){gap:6px;padding-inline:9px}
- .follow-up #pop.wide .dialog-head:has(.use-part) .btn{padding-inline:9px}
+#partSamples:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+#partSamples button{padding:8px 14px;border:1px solid var(--line);border-radius:10px;color:#374b6f;background:white}
+#partSamples button[aria-pressed=true]{color:white;background:#205bd2;border-color:#205bd2}
+.part-preview.part-sample{display:block;position:relative;z-index:2;min-width:0;overflow:auto}
+.part-sample+.part-use:after{content:none}
+#pop .use-part{white-space:nowrap;margin-left:auto}
+@media(max-width:540px){
+ #pop .dialog-head:has(.use-part){flex-wrap:wrap;gap:8px}
+ #pop .dialog-head:has(.use-part) h2{flex-basis:100%}
 }

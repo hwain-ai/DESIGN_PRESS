@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
-import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs'
+import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -34,17 +34,44 @@ function setup(t){
   return {dir,run,save,config,load,selection,choice}
 }
 
-test('the first page needs only five real images and a manifest, even with stale product files',t=>{
-  const {dir,run,config}=setup(t)
+const source={name:'Verified layout',kind:'rule',url:'https://example.com/layout',via:['docs'],
+  observed:'Private observation about navigation',usage:'Private design direction'}
+
+test('research can be checked before a project or images exist, and the gallery requires it',t=>{
+  const {dir,run,save}=setup(t)
+  const before=join(dir,'research only')
+  mkdirSync(before)
+  writeFileSync(join(before,'design-sources.json'),JSON.stringify({mode:'reference',sources:[source]}))
+  const check=spawnSync(process.execPath,[cli,'--project',before,'--check-sources'],{cwd:dir,encoding:'utf8'})
+  assert.equal(check.status,0,check.stderr)
+  assert.deepEqual(JSON.parse(check.stdout).sources,[source.name])
+  assert.doesNotMatch(check.stdout,/Private/)
+  assert.match(run('--start','images.html').stderr,/design-sources/)
+  for(const data of [{mode:'original',requestedByUser:true,reason:'fixture'},
+      ...[{kind:'photo'},{via:[]},{observed:''},{usage:''}].map(diff=>({mode:'reference',sources:[{...source,...diff}]}))]){
+    save('design-sources.json',data)
+    assert.notEqual(run('--check-sources').status,0)
+    assert.notEqual(run('--start','images.html').status,0)
+  }
+  assert.ok(!existsSync(join(dir,'images.html')))
+  assert.equal(run('--brief','pick.json').status,0,'previous selections can still open the original images')
+})
+
+test('the opening gallery never executes product scripts or exposes research or scoring data',t=>{
+  const {dir,run,config,save}=setup(t)
   config({scripts:['unavailable.js'],title:'Demo </script><script>alert(9)</script>'})
   writeFileSync(join(dir,'example.js'),'throw Error("must never run")')
-  writeFileSync(join(dir,'design-sources.json'),'broken')
+  save('design-sources.json',{mode:'reference',sources:[source]})
+  writeFileSync(join(dir,'design-criteria.json'),'broken')
+  assert.notEqual(run('--check-sources','--start','images.html').status,0)
+  assert.notEqual(run('--check-sources','--brief').status,0)
+  assert.notEqual(run('--check-sources','pick.json').status,0)
   const result=run('--start','images.html')
   assert.equal(result.status,0,result.stderr)
   const html=readFileSync(join(dir,'images.html'),'utf8')
   assert.equal(html.match(/data:image\/png;base64,/g).length,5)
   assert.ok(!html.includes(manifest.brief))
-  assert.doesNotMatch(html,/must never run|<script>alert|gallery\.png|designSources|nextRound|unavailable\.js/)
+  assert.doesNotMatch(html,/must never run|<script>alert|gallery\.png|designSources|nextRound|unavailable\.js|Private observation|Private design direction/)
   assert.match(run('--start','images.html').stderr,/기존 파일/)
   assert.match(run('--brief').stderr,/선택 파일/)
 })

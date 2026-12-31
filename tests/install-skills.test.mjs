@@ -84,6 +84,15 @@ test('standard skill folders select a complete guide and enforce the first round
     assert.doesNotMatch(guide,/--agent|Codex|Claude|\]\([^)]*\.md(?:#|\))/i)
     assert.match(guide,claude?/10개/:/5장/)
     assert.doesNotMatch(guide,claude?/5장|imageFirst|imageLinks/:/10개/)
+    const sequence=claude
+      ? ['shadcn view','design-sources.json','--brief','design-criteria.json','--start']
+      : ['shadcn view','design-sources.json','--check-sources','이미지 생성 도구로','--start','--brief','design-criteria.json']
+    let position=-1
+    for(const step of sequence){
+      const found=guide.indexOf(step)
+      assert.ok(found>position,parent+' first occurrence out of order: '+step)
+      position=found
+    }
     for (const term of ['--start','--brief','design-project.json','design-sources.json','design-criteria.json',
       'design-selection-r1.json','design-feedback-r','partViews','고정','보류','CLI','MCP','verify','mix']) {
       assert.ok(guide.includes(term),term)

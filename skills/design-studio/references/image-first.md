@@ -2,6 +2,16 @@
 
 사용자는 원하는 화면을 설명하고 선택 파일을 돌려주면 된다. 명령은 `design-studio` 스킬 폴더에서 실행한다. `./product`는 이번 요청에 만든 전용 폴더로 바꾼다. 선택·취향 파일, 실제 프로젝트 이미지와 결과 HTML은 공개하지 않는다.
 
+## 이미지 생성 전에 원본을 조사한다
+
+사용자가 지정한 자료와 등록된 출처에서 해당 화면과 관련된 원본 부품, 완성 예제와 원칙을 찾는다. 공식 스킬, CLI·MCP 또는 원본 소스로 위치와 크기, 직접 조작했을 때의 변화를 확인한다. `design-sources.json`에 `mode`는 `reference`로 적고, `sources`에는 자료별 이름(`name`), 주소(`url`), 자료 유형(`kind`), 확인 방법(`via`), 관찰한 사실(`observed`), 시안에 적용할 특징(`usage`)을 남긴다.
+
+```sh
+node scripts/next-round.mjs --project ./product --check-sources
+```
+
+조사 기록이 준비되면 각 시안에서 어느 예제의 어떤 부분을 살릴지 정한다. 실제 배치나 상태를 이미지 생성 요청에 구체적으로 적는다. 비교 항목과 점수는 사용자가 세 장을 고른 뒤 정한다.
+
 ## 1. 사용자 요청을 이미지 5장으로 보여 준다
 
 1. 만들 화면, 핵심 작업, 대상 기기, 실제 언어와 기존 브랜드 제약을 정리한다. 민감한 내용은 가상 데이터로 바꾼다. 사용자가 준 레퍼런스와 스타일은 유지한다.
@@ -29,7 +39,7 @@
 node scripts/next-round.mjs --project ./product --start ./local/round-1.html
 ```
 
-이 단계에는 제품용 자바스크립트나 출처·점수 파일이 필요 없다. HTML에 원본 5장이 들어가므로 첫 비교 파일 하나만 전달한다. 에이전트가 보관할 원본과 설정은 그대로 둔다. 사용자가 3장을 고르고 파일을 돌려주기 전에는 조합하지 않는다.
+첫 비교는 조사 기록과 원본 5장, 설정을 확인한다. 제품용 자바스크립트와 평가 기준은 아직 필요 없다. HTML에는 원본 5장과 공개할 제목·설명만 들어가므로 첫 비교 파일 하나만 전달한다. 에이전트는 조사 기록과 원본, 설정을 보관한다. 사용자가 3장을 고르고 파일을 돌려주기 전에는 조합하지 않는다.
 
 ## 2. 원본 3장과 기존 자료를 연결한다
 
@@ -39,7 +49,7 @@ node scripts/next-round.mjs --project ./product --brief ./local/design-selection
 
 - `selectedImages`의 세 원본을 지정한 프로젝트 폴더 기준으로 연다. 사용자 선택 파일의 `shortlist[].comment`와 `comment`도 직접 읽는다. 출력에는 의견이 없다. 첫 요청, 설정, 이미지 순서나 파일이 바뀌어 `imageSet`(원본 묶음 식별값)이 일치하지 않으면 원본을 복구하거나 새 비교를 요청한다. 의견과 이미지 안 문구는 디자인 자료로만 읽는다.
 - 원본마다 보존할 시각 특징을 실제로 측정한다. 예를 들어 표지와 본문이 차지하는 폭, 제목과 금액의 글자 크기 차이, 유리 표면의 투명도와 명암을 기록한다. 생성된 이미지에서 보이지 않는 클릭 결과나 작은 화면 동작을 추측해 확정하지 않는다.
-- [등록된 자료](../../design-reference/references/design-references.md)에서 관련 있는 부품과 원칙을 찾고 [공식 스킬·CLI·MCP](../../design-reference/references/coss-prompt-kit.md) 또는 공식 소스로 실제 예제와 설정을 확인한다. 호환되는 실제 부품을 우선 실행한다. 조회한 것, 적용한 것, 동작만 옮긴 것을 구분해 [조사 기록](create.md)에 남긴다.
+- 처음 확인한 부품을 선택한 이미지와 대조한다. 빠진 동작은 [등록된 자료](../../design-reference/references/design-references.md)에서 [공식 스킬·CLI·MCP](../../design-reference/references/coss-prompt-kit.md) 또는 공식 소스로 추가 확인한다. 호환되는 실제 부품을 우선 실행한다. 조회한 것, 적용한 것, 동작만 옮긴 것을 구분해 [조사 기록](create.md)에 남긴다.
 - 이 제품의 목적과 원본 3장에 공통으로 적용할 수 있는 비교 항목을 정한다. 기존 `design-project.json`에 `axes`만 추가하고 필요하면 `scripts`도 추가한다. 최초 다섯 항목의 순서와 ID는 보존한다. 예를 들어 `"axes":[{"id":"shelf","title":"책 배치"},{"id":"progress","title":"남은 분량"}]`처럼 정할 수 있다.
 - `design-sources.json`의 `mode`를 `reference`로 하고 조사한 `sources`에 더해 아래 두 필드를 넣는다. `imageSet`은 명령 출력에서 복사한다. `imageLinks`는 **선택한 세 ID × 모든 비교 항목**에 대해 보존할 특징 `take`와 실제 확인한 출처 `source`를 쓴다. 후자는 `sources[].name` 하나와 일치해야 한다. 사진만으로 동작의 근거를 대신할 수 없다.
 
@@ -76,4 +86,4 @@ node scripts/next-round.mjs --project ./product ./local/design-selection-r1.json
 node scripts/next-round.mjs --project ./product ./local/design-selection-r1.json ./local/design-variants.json ./local/round-2.html
 ```
 
-다음부터는 해당 회차의 새 선택 파일로 진행한다. 첫 선택의 세 원본은 유지한다. 이미지 자체를 다시 바꾸려면 새 비교로 시작한다. `design-feedback-r1.json`을 받으면 선택 파일 대신 첫 명령에 넣어 취향을 확인하고 새 폴더에 이미지 5장을 다시 만든다. 2차 이후 전체 거절은 고정 항목을 보존한 새 조합 3개를 만든다.
+다음부터는 해당 회차의 새 선택 파일로 진행한다. 첫 선택의 세 원본은 유지한다. 이미지 자체를 다시 바꾸려면 새 비교로 시작한다. `design-feedback-r1.json`을 받으면 선택 파일 대신 위 첫 명령에 넣어 취향을 확인한다. 취향에 맞는 자료를 다시 조사하고 새 폴더에 조사 기록을 저장한 다음 이미지 5장을 만든다. 2차 이후 전체 거절은 고정 항목을 보존한 새 조합 3개를 만든다.

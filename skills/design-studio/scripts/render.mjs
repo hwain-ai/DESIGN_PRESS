@@ -1,4 +1,4 @@
-import {readProject,readSources} from './project.mjs'
+import {readProject,readSources,readDesignResearch} from './project.mjs'
 import {readCriteria} from './criteria.mjs'
 import {loadImages} from './image-first.mjs'
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs'
@@ -10,6 +10,8 @@ const read = (folder, name) => readFileSync(join(folder, name), 'utf8').replaceA
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c')
 
 function renderImages(folder,destination,project){
+  // Keep research in the work folder. Only the five images and their public labels go in the gallery.
+  readDesignResearch(folder)
   const {id,title,catalog}=project
   const {imageSet,previews}=loadImages(folder,project,true)
   const js=[

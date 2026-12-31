@@ -59,3 +59,11 @@ export function readSources(folder,legacy=false){
   }
   return data
 }
+
+// This check also runs before images, project IDs or scoring criteria exist.
+export function readDesignResearch(folder){
+  const record=readSources(folder)
+  const sources=record.mode==='reference'?record.sources.filter(item=>item.kind!=='photo'):[]
+  if(!sources.length)throw Error('design-sources.json에 화면 구성이나 동작을 조사한 자료와 적용할 내용을 적으세요. 사진만으로는 부족합니다.')
+  return sources
+}

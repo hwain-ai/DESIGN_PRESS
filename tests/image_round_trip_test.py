@@ -99,10 +99,14 @@ def gallery(page, cli, project, width, artifacts):
 
 def store_test(page, cli, folder, width, artifacts):
     # Build deterministic fixture images from a separate product for this offline test only.
-    # The workflow itself receives no product scripts, axes, or source records until after selection.
+    # Check observations before making images. Scripts, axes and scores only follow selection.
     project = folder / "문구점"
     images = project / "images"
-    images.mkdir(parents=True)
+    project.mkdir()
+    refs = read(STORE / "design-sources.json")
+    save(project / "design-sources.json", refs)
+    assert len(run(cli, project, "--check-sources")["sources"]) >= 1
+    images.mkdir()
     fixture = folder / "fixture.html"
     run(ROOT / "scripts/next-round.mjs", STORE, "--start", fixture)
     page.goto(fixture.as_uri())
@@ -124,7 +128,7 @@ def store_test(page, cli, folder, width, artifacts):
     save(project / "design-project.json", config)
     for name in ("design-criteria.json", "example.js", "example.css"):
         shutil.copyfile(STORE / name, project / name)
-    refs = read(STORE / "design-sources.json")
+    refs = read(project / "design-sources.json")
     refs["imageSet"] = brief["imageSet"]
     refs["imageLinks"] = {
         option["id"]: {axis["id"]: {"take": option["title"] + "의 " + axis["title"],
@@ -163,22 +167,23 @@ def store_test(page, cli, folder, width, artifacts):
         page.keyboard.press("Escape")
         expect(page.locator("#parts")).to_be_hidden()
         page.locator("[data-pick]").first.click()
-        expect(page.locator("#partHeading")).to_have_text("목록 형태")
+        page.locator('[data-step="0"]').click()
+        expect(page.locator("#partHeading")).to_contain_text("목록 형태")
         expect(page.locator(".part-card .store.mini")).to_have_count(3)
         check_width(page)
-        page.locator("#nextPart").click()
-        expect(page.locator("#partHeading")).to_have_text("판매가")
+        page.locator("#partNext").click()
+        expect(page.locator("#partHeading")).to_contain_text("판매가")
         expect(page.locator(".part-card .store.mini")).to_have_count(3)
         if number == 2:
-            page.locator('[data-expand-part="2"]').click()
+            page.locator('[data-part-zoom="2"]').click()
             expect(page.locator("#pop .store.live")).to_be_visible()
             page.locator("#pop .use-part").click()
             expect(page.locator('[data-axis="1"][data-use="2"]')).to_have_attribute("aria-pressed", "true")
             page.locator('[data-lock="1"]').check()
             locked = variants[2]["mix"][1]
             page.locator('[data-feedback="1"]').fill(NOTE)
-            page.locator("#nextPart").click()
-            expect(page.locator("#partHeading")).to_have_text("구매 동작")
+            page.locator("#partNext").click()
+            expect(page.locator("#partHeading")).to_contain_text("구매 동작")
             expect(page.locator(".part-sample .store.live")).to_have_count(3)
             page.locator('[data-sample="1"]').click()
             expect(page.locator(".part-sample details[open]")).to_have_count(6)
@@ -189,7 +194,7 @@ def store_test(page, cli, folder, width, artifacts):
             expect(page.locator(".part-sample details[open]")).to_have_count(0)
             expect(page.locator(".part-sample output").first).to_have_text("장바구니가 비었습니다.")
             check_width(page)
-            page.locator("#prevPart").click()
+            page.locator("#partPrev").click()
             page.reload()
             expect(page.locator('[data-lock="1"]')).to_be_checked()
             expect(page.locator('[data-feedback="1"]')).to_have_value(NOTE)

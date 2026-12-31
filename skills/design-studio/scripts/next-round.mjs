@@ -2,13 +2,13 @@ import {existsSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {parseArgs} from 'node:util'
-import {readProject,readSources} from './project.mjs'
+import {readProject,readSources,readDesignResearch} from './project.mjs'
 import {readCriteria} from './criteria.mjs'
 import {createRounds,readSelection} from './rounds.mjs'
 import {loadImages,imageBrief,bindImages} from './image-first.mjs'
 import {render} from './render.mjs'
 
-const usage='node next-round.mjs [--project 폴더] (--brief [선택파일.json] | --start 출력.html | 선택파일.json [제안3개.json 출력.html])'
+const usage='node next-round.mjs [--project 폴더] (--check-sources | --brief [선택파일.json] | --start 출력.html | 선택파일.json [제안3개.json 출력.html])'
 const read=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''))
 const configName='design-project.json'
 const print=value=>console.log(JSON.stringify(value,null,2))
@@ -29,10 +29,16 @@ function checkFirstRound(project){
 // Resolve only operator-selected folders or registered examples, never a path from an uploaded file.
 export async function run(args,examples=new Map()){
   const {values,positionals}=parseArgs({args,allowPositionals:true,options:{
-    project:{type:'string'},brief:{type:'boolean'},start:{type:'string'},help:{type:'boolean',short:'h'}
+    project:{type:'string'},'check-sources':{type:'boolean'},brief:{type:'boolean'},start:{type:'string'},help:{type:'boolean',short:'h'}
   }})
   if(values.help){console.log(usage);return}
   const first=values.start!==undefined
+  if(values['check-sources']){
+    if(values.brief||first||positionals.length||values.project==='')throw Error(usage)
+    const sources=readDesignResearch(resolve(values.project??'.'))
+    print({sources:sources.map(s=>s.name)})
+    return
+  }
   const valid=values.brief?!first&&positionals.length<=1:
     first?values.start&&positionals.length===0:[1,3].includes(positionals.length)
   if(!valid||values.project==='')throw Error(usage)

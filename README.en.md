@@ -20,24 +20,25 @@ Trying the designs side by side makes it easier to describe what you want.
 
 ## How it works
 
-The installer sets up the first round for your assistant. You don't need to specify a format or a number of designs.
+**Describe what you want to do on the screen.** For example, “I want to see my remaining budget and recent expenses at a glance on my phone.”
+
+Your assistant first researches the [references in the skill](skills/design-reference/references/design-references.md) and any links you share. It checks official examples and source code for layouts and interactions that fit your project. The installer sets up the format and number of designs for each assistant.
 
 | Assistant | First round | What you can try |
 |---|---|---|
 | Codex | Five full-screen images | Enlarge each image to compare layout and style. You can supply five images if generation is unavailable. |
 | Claude Code | Ten interactive screens built in code | Open menus and try controls from the start. No image generator is required. |
 
-1. **Describe the screen and its purpose.** For example, “I want to see my remaining budget and recent expenses at a glance on my phone.”
-2. **Pick three designs.** Leave a note about what to keep or change in each one.
-3. **Attach the saved selection file to the chat.** DESIGN_PRESS now calculates combinations from your three picks. Your assistant uses your comments to build three interactive designs.
-4. **Try them and pick a starting point.** Compare three versions of each part, such as a menu or input field, side by side.
-5. **Lock what you like.** Keep those parts across the next comparison and change the rest. Your product code changes only when you request implementation.
+1. **Pick three designs.** Leave a note about what to keep or change in each one.
+2. **Attach the saved selection file to the chat.** DESIGN_PRESS now calculates combinations from your three picks. Your assistant uses your comments to build three interactive designs.
+3. **Try them and pick a starting point.** Compare three versions of each part, such as a menu or input field, side by side.
+4. **Lock what you like.** Keep those parts across the next comparison and change the rest. Your product code changes only when you request implementation.
 
 ## Try the demo
 
 ### Choose three AI chat images in Codex
 
-Open this repository with your coding assistant and send the prompt below. The [sample folder](examples/image-chat) includes five generated images so you can try the first round without an image generator.
+[Download the project](https://github.com/hwain-ai/DESIGN_PRESS/archive/refs/heads/main.zip), extract it, and open the folder in Codex. The [travel chat example](examples/image-chat) includes research notes and five images. Use this prompt to try the first round without generating any new images.
 
 > Open a comparison of the five images in examples/image-chat.
 
@@ -51,11 +52,17 @@ If you choose **None of these** (모두 별로예요), answer the preference que
 
 ### Compare working designs
 
-Open the comparison file, try A, B, and C, and choose a starting design. You can then **compare three versions of each part side by side**. For example, try the same message in all three input boxes and choose the one you like. Leave a note for each part and lock what you want to keep.
+Open the new comparison file, try A, B, and C, and choose a starting design. The next two screenshots show the same comparison steps in the [interactive chat demo](사용법.md). Your own results will depend on your picks and comments.
+
+![Three chat layouts emphasizing conversation history, travel photos, and an itinerary editor](docs/images/readme-second-round.png)
+
+For example, choose **A** (A안 선택), then open **Message box** (입력창). Compare three message boxes while keeping the rest of A intact. Expand each one to try it, choose your favorite, and leave a comment or select **Lock this part** (이 항목 고정).
+
+![Three message boxes side by side with C selected and the rest of A unchanged](docs/images/readme-compare-inputs.png)
 
 Click **Preview combination** (조합 미리보기) to try your choices together. Click **Save selection file** (선택 파일 저장) and attach `design-selection-r2.json` to the same chat for the next round.
 
-To start with interactive screens, try the [ten-design chat demo](사용법.md).
+To start with ten interactive designs, download the [chat comparison file](https://github.com/hwain-ai/DESIGN_PRESS/raw/refs/heads/main/skills/design-studio/assets/Chat-App-Studio.html) and open it in your browser.
 
 ## Installation
 
@@ -104,7 +111,7 @@ A skill gives your coding assistant instructions for a task. The installer puts 
 
 ## How designs are evaluated
 
-Your assistant checks actual components and interactions in the [built-in design references](skills/design-reference/references/design-references.md) and any links you provide. It decides what to compare and how to evaluate it for your product. Codex does this after you pick three images. The initial images are unscored. Claude Code does this before building the first ten interactive screens.
+Your assistant uses its research and your product goals to decide which parts to compare and how to evaluate them. Codex leaves the five initial images unscored. After you pick three, it opens the originals, maps the details you want to keep to real components, and evaluates the combinations. Claude Code defines criteria before building the first ten screens because they are interactive from the start.
 
 | Project | What to compare | What to check on screen |
 |---|---|---|

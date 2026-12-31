@@ -4,9 +4,9 @@
 .round-heading h1{font-size:clamp(24px,2vw,32px)}
 .round-heading p{font-size:15px;color:#5a667a;margin-top:6px}
 .proposals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.proposal,#parts,.more-notes{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.proposal,.part-card,.more-notes{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .proposal{display:flex;flex-direction:column;min-width:0}
-.proposal.picked{box-shadow:0 0 0 2px var(--purple);border-color:var(--purple)}
+.proposal.picked,.part-card.picked{box-shadow:0 0 0 2px var(--purple);border-color:var(--purple)}
 .proposal>h2{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;padding:12px 15px;font-size:18px}
 .proposal>h2 span{font:600 14px/26px Arial;color:#2355ca;background:#edf3ff;text-align:center;min-width:26px;border-radius:7px}
 .round-scene{position:relative;isolation:isolate;border-block:1px solid var(--line)}
@@ -17,13 +17,79 @@
 .proposal>label{margin:0 15px}
 .proposal>button{margin:12px 15px 15px}
 .proposal>label textarea,.more-notes textarea{padding:8px 10px;margin-top:5px;font-size:14px;font-weight:400}
-.follow-up main [aria-pressed=true]{background:#255ddb;color:white;border-color:#255ddb}
+.follow-up .proposal>[aria-pressed=true]{background:#255ddb;color:white;border-color:#255ddb}
 .follow-up main #reject[aria-pressed=true]{color:#a23030;background:#fff0ef;border-color:#ca6555}
 .more-notes{padding:13px 17px;margin-top:15px}
+.part-bar,.part-heading,.part-actions,.part-notes,.part-title,.part-use,#parts nav button{
+ display:flex;align-items:center;gap:10px
+}
+.part-bar,.part-actions,.part-use{justify-content:space-between}
+.part-bar{margin:12px 0;font-size:14px;color:var(--dim)}
+.part-bar strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#backToPlans{padding:0;color:var(--fg)}
+#parts nav{display:flex;flex-wrap:wrap;gap:8px}
+#parts nav button{
+ flex:1 0 auto;justify-content:center;min-height:42px;font-size:14px;font-weight:630;padding:6px 10px;
+ background:#f4f5fa;border-radius:11px;border:1px solid transparent;color:#515a70
+}
+#parts nav span,.part-title b,.part-title button,.part-use b{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:8px;flex:none
+}
+#parts nav span{background:white;min-width:23px;padding:4px;font-size:12px}
+#parts nav [aria-current=step]{background:#eaf0ff;color:#244ec6;border-color:#9ab2ef}
+#parts nav [aria-current=step] span,.picked .part-title b{background:#315cd1;color:white}
+.part-heading{margin:24px 0 6px}
+.part-heading h1{font-size:clamp(21px,2vw,30px);outline:none}
+#partHint,#partCount{font-size:14px;line-height:1.45;color:#58657b;word-break:keep-all}
+#partCount{white-space:nowrap;font-variant-numeric:tabular-nums}
+#partOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0 22px}
+.part-card{display:flex;flex-direction:column;position:relative;isolation:isolate}
+.part-card:has(.part-use:enabled:hover){border-color:#7b9bea}
+.part-title{padding:10px 14px;font-size:16px}
+.part-title b{width:28px;height:28px;background:#edf1fc;color:#334c8d;font-size:14px}
+.part-title strong{flex:1;overflow-wrap:anywhere}
+.part-title button{width:34px;height:34px;color:#445270;position:relative;z-index:2}
+.part-title button:hover{background:#edf1fc;color:#163c9b}
+/* Give intrinsic-size containers the same block parent as the full proposal. */
+.part-preview{flex:1;display:grid;align-content:center;grid-template-columns:minmax(0,1fr);background:white;border-block:1px solid var(--line)}
+.part-use{font-size:14px;text-align:left;padding:13px 15px;width:100%;font-weight:580;min-height:58px}
+.part-use:after{content:'';position:absolute;inset:0;z-index:1}
+.part-use:focus-visible{outline:0}
+.part-card:has(.part-use:focus-visible){outline:3px solid var(--purple);outline-offset:4px}
+.part-use b{color:#455677;background:#edf1f9;padding:7px 12px;font-size:13px}
+.part-use[aria-pressed=true] b{background:#315cd1;color:white}
+.part-use[aria-pressed=true]:disabled{opacity:1}
+.part-use small{font-weight:450;color:#5e6682}
+.part-notes{gap:18px;align-items:end;margin-bottom:15px;font-size:14px;font-weight:630}
+.part-notes label:first-child{flex:1;min-width:0}
+.part-notes label:last-child{display:flex;align-items:center;gap:6px;min-height:42px;cursor:pointer}
+.part-notes input[type=text]{display:block;margin-top:6px;width:100%;font-weight:400;padding:11px 13px;border:1px solid var(--line);border-radius:10px}
+.part-notes input:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.part-actions .btn{font-size:14px}
+#parts:not([hidden])~footer.row{position:static}
+@media(min-width:871px) and (max-height:920px){
+ .part-bar{margin:5px 0}
+ .part-heading{margin-top:14px}
+ #partOptions{margin:13px 0 16px}
+ .part-notes{margin-bottom:10px}
+ .part-title{padding:6px 12px}
+ .part-use{padding:8px 12px;min-height:48px}
+}
 .follow-up footer.row{margin-top:14px;padding-block:10px}
 #status:not(:empty){font-size:14px;color:#1547ad;margin:5px 0 14px}
 @media(max-width:870px){
  .proposals{grid-template-columns:1fr}
+ #partOptions{grid-template-columns:1fr;gap:14px}
+ #parts nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #parts nav button{font-size:12px;gap:5px;padding:4px;min-height:37px}
+ .part-heading{margin-top:18px}
+ #partHint,.part-bar,.part-use,.part-notes{font-size:13px}
+ .part-title{font-size:14px;padding:5px 11px}
+ .part-use{min-height:43px;padding:7px 10px}
+ .part-notes{gap:8px}
+ .part-bar{margin:6px 0}
+ .part-bar strong{font-size:12px}
+ .part-actions .btn{padding-inline:12px}
  .follow-up #progress{font-size:11px}
  .follow-up footer.row{flex-wrap:wrap;gap:5px}
  .follow-up footer.row .btn{font-size:12px;padding:0 8px}
@@ -37,4 +103,8 @@
 .follow-up #pop.wide{width:min(1280px,96vw)}
 .follow-up .bar{display:flex;align-items:center;gap:14px}
 .follow-up .round-scene{flex-shrink:0}
+@media(max-width:370px){
+ #parts nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .follow-up footer.row .btn{font-size:11px;padding:0 5px;gap:4px}
+}
 @media(min-width:1160px){.proposals.many{grid-template-columns:repeat(5,minmax(0,1fr))}}
